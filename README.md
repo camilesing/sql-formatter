@@ -88,6 +88,68 @@ SQL formatter supports the following dialects:
 - **spark** - [Spark][]
 - **tsql** - [SQL Server Transact-SQL][tsql]
 
+Any of them can be combined with MyBatis, see [MyBatis](#mybatis) below.
+
+### MyBatis
+
+SQL of [MyBatis](https://mybatis.org/mybatis-3/dynamic-sql.html) mappers can be formatted on top of any dialect.
+The formatter then also understands the dynamic SQL elements (`<if>`, `<where>`, `<set>`, `<trim>`,
+`<choose>`, `<when>`, `<otherwise>`, `<foreach>`, `<bind>`, `<include>`, `<script>`, ...), the
+`#{}` and `${}` placeholders, XML entities (`&lt;`, `&gt;`, ...) and CDATA sections:
+
+```java
+SqlFormatter.of(Dialect.MySql).mybatis().format(sql);
+// or
+SqlFormatter.of("mybatis:mysql").format(sql);
+// or
+SqlFormatter.mybatis(Dialect.MySql).format(sql);
+```
+
+Pass the SQL of a statement: the content of a `<select>`, `<insert>`, `<update>`, `<delete>` or
+`<sql>` element, the element itself, or the `<script>` of an annotation based mapper. A whole mapper
+file is accepted as well, its SQL elements get formatted and the other elements are only re-indented.
+
+```java
+SqlFormatter.of("mybatis:mysql").format(
+    "SELECT * FROM users\n" +
+    "<where>\n" +
+    "  <if test=\"name != null\">AND name = #{name}</if>\n" +
+    "  <if test=\"email != null\">AND email = #{email}</if>\n" +
+    "</where>\n" +
+    "ORDER BY id DESC");
+```
+
+This will output:
+
+```sql
+SELECT
+  *
+FROM
+  users
+  <where>
+    <if test="name != null">AND name = #{name}</if>
+    <if test="email != null">AND email = #{email}</if>
+  </where>
+ORDER BY
+  id DESC
+```
+
+- An element is kept on a single line when it fits into `maxColumnLength` (50 by default) and contains
+  nothing that needs a line of its own (top-level keywords, comments, nested elements). Otherwise the
+  tags are placed on their own lines and the SQL in between is indented, exactly like parentheses.
+- Tags, including their attributes, are kept as they are. Only the SQL between them is formatted.
+- `#{}` and `${}` placeholders are kept as they are, or replaced when params are passed
+  (`#{name,jdbcType=VARCHAR}` is looked up by `name`).
+- `<` and `>` can be written directly, like in `a<b AND c>5` or `test="a > b"`. `<` only starts an
+  element when one of the MyBatis mapper elements follows (`<if>`, `<where>`, `<foreach>`, ...).
+  `&lt;`/`&gt;` entities and `<![CDATA[ ... ]]>` sections are supported as well: entities are
+  formatted like operators, the SQL inside a CDATA section is formatted too.
+- `extend`, `uppercase`, `params`, `indent` ... work as before, e.g.
+  `SqlFormatter.of(Dialect.MySql).mybatis().extend(cfg -> cfg.plusOperators("=>"))`.
+
+Available names are `mybatis` (Standard SQL), `mybatis:<dialect>`, `mybatis-<dialect>`,
+`<dialect>:mybatis` and `<dialect>-mybatis`, e.g. `mybatis:mysql`.
+
 ### Extend formatters
 
 Formatters can be extended as below :

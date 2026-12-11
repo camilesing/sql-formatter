@@ -85,6 +85,18 @@ public abstract class AbstractFormatter implements DialectConfigurator {
         formattedQuery = this.formatOpeningParentheses(token, formattedQuery);
       } else if (token.type == TokenTypes.CLOSE_PAREN) {
         formattedQuery = this.formatClosingParentheses(token, formattedQuery);
+      } else if (token.type == TokenTypes.TAG_OPEN) {
+        formattedQuery = this.formatOpeningTag(token, formattedQuery);
+      } else if (token.type == TokenTypes.TAG_CLOSE) {
+        formattedQuery = this.formatClosingTag(token, formattedQuery);
+      } else if (token.type == TokenTypes.TAG_SELF_CLOSE) {
+        formattedQuery = this.formatSelfClosingTag(token, formattedQuery);
+      } else if (token.type == TokenTypes.CDATA_OPEN) {
+        formattedQuery = this.formatOpeningCdata(token, formattedQuery);
+      } else if (token.type == TokenTypes.CDATA_CLOSE) {
+        formattedQuery = this.formatClosingCdata(token, formattedQuery);
+      } else if (token.type == TokenTypes.MARKUP_COMMENT || token.type == TokenTypes.MARKUP_DECL) {
+        formattedQuery = this.formatMarkup(token, formattedQuery);
       } else if (token.type == TokenTypes.PLACEHOLDER) {
         formattedQuery = this.formatPlaceholder(token, formattedQuery);
       } else if (token.value.equals(",")) {
@@ -133,6 +145,11 @@ public abstract class AbstractFormatter implements DialectConfigurator {
   }
 
   private String formatNewlineReservedWord(Token token, String query) {
+    // Inside an inline MyBatis element or CDATA section the condition stays on the same line,
+    // e.g. <if test="x">a = 1 OR b = 2</if>
+    if (this.inlineBlock.isActive()) {
+      return this.formatWithSpaces(token, query);
+    }
     if (Token.isAnd(token) && Token.isBetween(this.tokenLookBehind(2))) {
       return this.formatWithSpaces(token, query);
     }
@@ -149,44 +166,105 @@ public abstract class AbstractFormatter implements DialectConfigurator {
           TokenTypes.OPEN_PAREN,
           TokenTypes.LINE_COMMENT,
           TokenTypes.OPERATOR,
-          TokenTypes.RESERVED_NEWLINE);
+          TokenTypes.RESERVED_NEWLINE,
+          TokenTypes.TAG_OPEN,
+          TokenTypes.TAG_CLOSE,
+          TokenTypes.TAG_SELF_CLOSE,
+          TokenTypes.CDATA_CLOSE);
 
   // Opening parentheses increase the block indent level and start a new line
   private String formatOpeningParentheses(Token token, String query) {
-    // Take out the preceding space unless there was whitespace there in the original query
-    // or another opening parens or line comment
-    if (token.whitespaceBefore.isEmpty()
-        && !Optional.ofNullable(this.tokenLookBehind())
-            .map(t -> preserveWhitespaceFor.contains(t.type))
-            .orElse(false)) {
-      query = Util.trimSpacesEnd(query);
-    }
-    query += this.show(token);
+    return this.formatOpening(token, query);
+  }
 
+  // Opening MyBatis tags (<if test="...">) start on a line of their own
+  private String formatOpeningTag(Token token, String query) {
+    return this.formatOpening(token, query);
+  }
+
+  // <![CDATA[ behaves like an opening parenthesis
+  private String formatOpeningCdata(Token token, String query) {
+    return this.formatOpening(token, query);
+  }
+
+  // Opening parentheses, MyBatis tags and CDATA sections start an inline block when short enough.
+  // Otherwise they increase the block indent level and start a new line.
+  // A MyBatis tag always starts on a line of its own, a CDATA section only when it is not inline.
+  private String formatOpening(Token token, String query) {
     this.inlineBlock.beginIfPossible(this.tokens, this.index);
+    boolean inline = this.inlineBlock.isActive();
+    boolean tag = token.type == TokenTypes.TAG_OPEN;
+    boolean cdata = token.type == TokenTypes.CDATA_OPEN;
 
-    if (!this.inlineBlock.isActive()) {
+    if (tag || (cdata && !inline)) {
+      query = this.addNewline(query) + this.show(token);
+    } else {
+      // Take out the preceding space unless there was whitespace there in the original query
+      // or another opening parens or line comment
+      if (token.whitespaceBefore.isEmpty()
+          && !Optional.ofNullable(this.tokenLookBehind())
+              .map(t -> preserveWhitespaceFor.contains(t.type))
+              .orElse(false)) {
+        query = Util.trimSpacesEnd(query);
+      }
+      query += this.show(token);
+    }
+
+    if (!inline) {
       this.indentation.increaseBlockLevel();
-      if (!cfg.skipWhitespaceNearBlockParentheses) {
+      if (tag || cdata || !cfg.skipWhitespaceNearBlockParentheses) {
         query = this.addNewline(query);
       }
+    } else if (cdata) {
+      query += " ";
     }
     return query;
   }
 
   // Closing parentheses decrease the block indent level
   private String formatClosingParentheses(Token token, String query) {
+    return this.formatClosing(token, query);
+  }
+
+  // Closing MyBatis tags (</if>) end the line when the element is not inline
+  private String formatClosingTag(Token token, String query) {
+    return this.formatClosing(token, query);
+  }
+
+  // ]]> behaves like a closing parenthesis
+  private String formatClosingCdata(Token token, String query) {
+    return this.formatClosing(token, query);
+  }
+
+  private String formatClosing(Token token, String query) {
+    boolean markup = token.type != TokenTypes.CLOSE_PAREN;
     if (this.inlineBlock.isActive()) {
       this.inlineBlock.end();
-      return this.formatWithSpaceAfter(token, query);
-    } else {
-      this.indentation.decreaseBlockLevel();
-      if (!cfg.skipWhitespaceNearBlockParentheses) {
-        return this.formatWithSpaces(token, this.addNewline(query));
-      } else {
-        return this.formatWithoutSpaces(token, query);
+      if (token.type == TokenTypes.CDATA_CLOSE) {
+        // Keep the spacing of the content, like in <![CDATA[ a < 3 ]]>
+        return query + this.show(token) + " ";
       }
+      return this.formatWithSpaceAfter(token, query);
     }
+    this.indentation.decreaseBlockLevel();
+    if (markup || !cfg.skipWhitespaceNearBlockParentheses) {
+      return this.addNewline(query) + this.show(token) + " ";
+    }
+    return this.formatWithoutSpaces(token, query);
+  }
+
+  // Self-closing tags (<include refid="..."/>, <bind .../>) are placed on a line of their own,
+  // unless they are part of an inline block
+  private String formatSelfClosingTag(Token token, String query) {
+    if (this.inlineBlock.isActive()) {
+      return this.formatWithSpaces(token, query);
+    }
+    return this.addNewline(query) + this.show(token) + " ";
+  }
+
+  // XML comments, <?xml ...?> and <!DOCTYPE ...> are kept as they are on a line of their own
+  private String formatMarkup(Token token, String query) {
+    return this.addNewline(this.addNewline(query) + this.indentComment(this.show(token)));
   }
 
   private String formatPlaceholder(Token token, String query) {

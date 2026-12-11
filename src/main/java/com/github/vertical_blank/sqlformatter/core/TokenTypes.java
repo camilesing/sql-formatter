@@ -15,4 +15,18 @@ public enum TokenTypes {
   BLOCK_COMMENT,
   NUMBER,
   PLACEHOLDER,
+  /** Opening tag of a MyBatis dynamic SQL element, like {@code <if test="...">} */
+  TAG_OPEN,
+  /** Closing tag of a MyBatis dynamic SQL element, like {@code </if>} */
+  TAG_CLOSE,
+  /** Self-closing tag, like {@code <include refid="..."/>} or {@code <bind .../>} */
+  TAG_SELF_CLOSE,
+  /** Start of a CDATA section: {@code <![CDATA[} */
+  CDATA_OPEN,
+  /** End of a CDATA section: {@code ]]>} */
+  CDATA_CLOSE,
+  /** XML comment, like {@code <!-- ... -->} */
+  MARKUP_COMMENT,
+  /** XML declaration-like markup kept as is: {@code <?xml ...?>} or {@code <!DOCTYPE ...>} */
+  MARKUP_DECL;
 }

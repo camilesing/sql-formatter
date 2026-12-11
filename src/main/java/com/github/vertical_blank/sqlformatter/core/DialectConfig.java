@@ -17,6 +17,12 @@ public class DialectConfig {
   public final List<String> indexedPlaceholderTypes;
   public final List<String> namedPlaceholderTypes;
   public final List<String> operators;
+  /**
+   * Whether the SQL is embedded in MyBatis dynamic SQL, which adds XML tags ({@code <if>}, {@code
+   * <where>}, {@code <foreach>}...), {@code #{}} and {@code ${}} placeholders, XML entities ({@code
+   * &lt;}, {@code &gt;}...) and CDATA sections on top of the dialect.
+   */
+  public final boolean mybatis;
 
   DialectConfig(
       List<String> lineCommentTypes,
@@ -30,7 +36,8 @@ public class DialectConfig {
       List<String> closeParens,
       List<String> indexedPlaceholderTypes,
       List<String> namedPlaceholderTypes,
-      List<String> operators) {
+      List<String> operators,
+      boolean mybatis) {
     this.lineCommentTypes = Util.nullToEmpty(lineCommentTypes);
     this.reservedTopLevelWords = Util.nullToEmpty(reservedTopLevelWords);
     this.reservedTopLevelWordsNoIndent = Util.nullToEmpty(reservedTopLevelWordsNoIndent);
@@ -43,6 +50,17 @@ public class DialectConfig {
     this.indexedPlaceholderTypes = Util.nullToEmpty(indexedPlaceholderTypes);
     this.namedPlaceholderTypes = Util.nullToEmpty(namedPlaceholderTypes);
     this.operators = Util.nullToEmpty(operators);
+    this.mybatis = mybatis;
+  }
+
+  /** Enables ({@code true}) or disables ({@code false}) MyBatis dynamic SQL support. */
+  public DialectConfig withMybatis(boolean mybatis) {
+    return this.toBuilder().mybatis(mybatis).build();
+  }
+
+  /** Enables MyBatis dynamic SQL support on top of this dialect. */
+  public DialectConfig withMybatis() {
+    return this.withMybatis(true);
   }
 
   public DialectConfig withLineCommentTypes(List<String> lineCommentTypes) {
@@ -219,7 +237,8 @@ public class DialectConfig {
         .namedPlaceholderTypes(this.namedPlaceholderTypes)
         .lineCommentTypes(this.lineCommentTypes)
         .specialWordChars(this.specialWordChars)
-        .operators(this.operators);
+        .operators(this.operators)
+        .mybatis(this.mybatis);
   }
 
   public static DialectConfigBuilder builder() {
@@ -239,6 +258,7 @@ public class DialectConfig {
     private List<String> indexedPlaceholderTypes;
     private List<String> namedPlaceholderTypes;
     private List<String> operators;
+    private boolean mybatis;
 
     DialectConfigBuilder() {}
 
@@ -303,6 +323,16 @@ public class DialectConfig {
       return this;
     }
 
+    /**
+     * @param mybatis Whether the SQL is embedded in MyBatis dynamic SQL (XML tags, {@code #{}} and
+     *     {@code ${}} placeholders, XML entities, CDATA sections)
+     * @return This
+     */
+    public DialectConfigBuilder mybatis(boolean mybatis) {
+      this.mybatis = mybatis;
+      return this;
+    }
+
     public DialectConfig build() {
       return new DialectConfig(
           lineCommentTypes,
@@ -316,7 +346,8 @@ public class DialectConfig {
           closeParens,
           indexedPlaceholderTypes,
           namedPlaceholderTypes,
-          operators);
+          operators,
+          mybatis);
     }
   }
 }

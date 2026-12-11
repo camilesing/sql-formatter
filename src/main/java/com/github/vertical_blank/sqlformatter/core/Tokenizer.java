@@ -5,7 +5,9 @@ import com.github.vertical_blank.sqlformatter.core.util.RegexUtil;
 import com.github.vertical_blank.sqlformatter.core.util.Util;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,6 +34,57 @@ public class Tokenizer {
   private final Pattern IDENT_NAMED_PLACEHOLDER_PATTERN;
   private final Pattern STRING_NAMED_PLACEHOLDER_PATTERN;
 
+  // MyBatis dynamic SQL (only available when cfg.mybatis is enabled)
+  private final Pattern MYBATIS_PLACEHOLDER_PATTERN;
+  private final Pattern TAG_PATTERN;
+  private final Pattern CDATA_OPEN_PATTERN;
+  private final Pattern CDATA_CLOSE_PATTERN;
+  private final Pattern MARKUP_COMMENT_PATTERN;
+  private final Pattern MARKUP_DECL_PATTERN;
+  private final Pattern ENTITY_PATTERN;
+
+  /** True while tokenizing the content of a CDATA section, where tags are plain text. */
+  private boolean inCdata;
+
+  // The elements of a MyBatis mapper (mybatis-3-mapper.dtd) including the dynamic SQL ones.
+  // "<" only starts a tag when one of these names follows, so that comparisons like "a<b AND c>5"
+  // can be written as they are, without escaping "<" as &lt;
+  private static final Set<String> MYBATIS_TAGS =
+      new HashSet<>(
+          Arrays.asList(
+              "mapper",
+              "cache",
+              "cache-ref",
+              "parameterMap",
+              "parameter",
+              "resultMap",
+              "constructor",
+              "id",
+              "idArg",
+              "arg",
+              "result",
+              "association",
+              "collection",
+              "discriminator",
+              "case",
+              "select",
+              "selectKey",
+              "insert",
+              "update",
+              "delete",
+              "sql",
+              "include",
+              "bind",
+              "if",
+              "choose",
+              "when",
+              "otherwise",
+              "trim",
+              "where",
+              "set",
+              "foreach",
+              "script"));
+
   /**
    * @param cfg {String[]} cfg.reservedWords Reserved words in SQL {String[]}
    *     cfg.reservedTopLevelWords Words that are set to new line separately {String[]}
@@ -41,7 +94,9 @@ public class Tokenizer {
    *     {String[]} cfg.indexedPlaceholderTypes Prefixes for indexed placeholders, like ? {String[]}
    *     cfg.namedPlaceholderTypes Prefixes for named placeholders, like @ and : {String[]}
    *     cfg.lineCommentTypes Line comments to enable, like # and -- {String[]} cfg.specialWordChars
-   *     Special chars that can be found inside of words, like @ and #
+   *     Special chars that can be found inside of words, like @ and # cfg.mybatis Whether MyBatis
+   *     dynamic SQL is supported on top of the dialect: XML tags like &lt;if&gt;, #{} and ${}
+   *     placeholders, XML entities and CDATA sections
    */
   public Tokenizer(DialectConfig cfg) {
     // this.WHITESPACE_PATTERN = Pattern.compile("^(\\s+)");
@@ -90,6 +145,33 @@ public class Tokenizer {
         RegexUtil.createPlaceholderRegexPattern(
             new JSLikeList<>(cfg.namedPlaceholderTypes),
             RegexUtil.createStringPattern(new JSLikeList<>(cfg.stringTypes)));
+
+    if (cfg.mybatis) {
+      // #{...} and ${...} placeholders
+      this.MYBATIS_PLACEHOLDER_PATTERN = Pattern.compile("^([#$]\\{[^}]*\\})");
+      // <if test="...">, </if>, <include refid="..."/> ... Attributes must have quoted values
+      // (as XML requires) and those values may contain '>'
+      this.TAG_PATTERN =
+          Pattern.compile(
+              "^<(/?)([A-Za-z_][\\w.:-]*)((?:\\s+[A-Za-z_][\\w.:-]*\\s*=\\s*(?:\"[^\"]*\"|'[^']*'))*)\\s*(/?)>");
+      this.CDATA_OPEN_PATTERN = Pattern.compile("^(<!\\[CDATA\\[)");
+      this.CDATA_CLOSE_PATTERN = Pattern.compile("^(\\]\\]>)");
+      // <!-- ... -->
+      this.MARKUP_COMMENT_PATTERN = Pattern.compile("^(<!--(?s).*?(?:-->|$))");
+      // <!DOCTYPE ...> and <?xml ...?>
+      this.MARKUP_DECL_PATTERN = Pattern.compile("^(<!DOCTYPE[^>]*>|<\\?(?s).*?\\?>)");
+      // &lt; &gt; &amp; &quot; &apos; &#60; &#x3C; (optionally followed by '='), e.g. &lt;=
+      this.ENTITY_PATTERN =
+          Pattern.compile("^((?:&(?:lt|gt|amp|quot|apos|#x[0-9a-fA-F]+|#[0-9]+);=?)+)");
+    } else {
+      this.MYBATIS_PLACEHOLDER_PATTERN = null;
+      this.TAG_PATTERN = null;
+      this.CDATA_OPEN_PATTERN = null;
+      this.CDATA_CLOSE_PATTERN = null;
+      this.MARKUP_COMMENT_PATTERN = null;
+      this.MARKUP_DECL_PATTERN = null;
+      this.ENTITY_PATTERN = null;
+    }
   }
 
   /**
@@ -101,6 +183,7 @@ public class Tokenizer {
   public JSLikeList<Token> tokenize(String input) {
     List<Token> tokens = new ArrayList<>();
     Token token = null;
+    this.inCdata = false;
 
     // Keep processing the string until it is empty
     while (!input.isEmpty()) {
@@ -140,6 +223,10 @@ public class Tokenizer {
 
   private Token getNextToken(String input, Token previousToken) {
     return Util.firstNotnull(
+        // Must precede comments: in MySQL "#" starts a line comment, but a #{} placeholder is not
+        () -> this.getMybatisPlaceholderToken(input),
+        // Must precede comments as well: "<!--" would otherwise be taken for a "--" line comment
+        () -> this.getMarkupToken(input),
         () -> this.getCommentToken(input),
         () -> this.getStringToken(input),
         () -> this.getOpenParenToken(input),
@@ -148,6 +235,7 @@ public class Tokenizer {
         () -> this.getNumberToken(input),
         () -> this.getReservedWordToken(input, previousToken),
         () -> this.getWordToken(input),
+        () -> this.getTagToken(input),
         () -> this.getOperatorToken(input));
   }
 
@@ -202,6 +290,80 @@ public class Tokenizer {
         input, this.INDEXED_PLACEHOLDER_PATTERN, v -> v.substring(1));
   }
 
+  // MyBatis placeholders, the key being the property name:
+  // "#{user.name, jdbcType=VARCHAR}" has key "user.name"
+  private Token getMybatisPlaceholderToken(String input) {
+    if (this.MYBATIS_PLACEHOLDER_PATTERN == null) {
+      return null;
+    }
+    return this.getPlaceholderTokenWithKey(
+        input,
+        this.MYBATIS_PLACEHOLDER_PATTERN,
+        v -> {
+          String content = v.substring(2, v.length() - 1);
+          int commaIndex = content.indexOf(',');
+          return (commaIndex < 0 ? content : content.substring(0, commaIndex)).trim();
+        });
+  }
+
+  private Token getTagToken(String input) {
+    if (this.TAG_PATTERN == null || this.inCdata) {
+      return null;
+    }
+    Matcher matcher = this.TAG_PATTERN.matcher(input);
+    if (!matcher.find() || !MYBATIS_TAGS.contains(matcher.group(2))) {
+      return null;
+    }
+    TokenTypes type;
+    if (!matcher.group(1).isEmpty()) {
+      type = TokenTypes.TAG_CLOSE;
+    } else if (!matcher.group(4).isEmpty()) {
+      type = TokenTypes.TAG_SELF_CLOSE;
+    } else {
+      type = TokenTypes.TAG_OPEN;
+    }
+    return new Token(type, matcher.group(0));
+  }
+
+  private Token getMarkupToken(String input) {
+    if (this.CDATA_OPEN_PATTERN == null) {
+      return null;
+    }
+    if (this.inCdata) {
+      // Inside a CDATA section only its end is markup, everything else is plain SQL
+      return this.getCdataCloseToken(input);
+    }
+    return Util.firstNotnull(
+        () -> this.getCdataOpenToken(input),
+        () -> this.getMarkupCommentToken(input),
+        () -> this.getMarkupDeclToken(input));
+  }
+
+  private Token getCdataOpenToken(String input) {
+    Token token = this.getTokenOnFirstMatch(input, TokenTypes.CDATA_OPEN, this.CDATA_OPEN_PATTERN);
+    if (token != null) {
+      this.inCdata = true;
+    }
+    return token;
+  }
+
+  private Token getCdataCloseToken(String input) {
+    Token token =
+        this.getTokenOnFirstMatch(input, TokenTypes.CDATA_CLOSE, this.CDATA_CLOSE_PATTERN);
+    if (token != null) {
+      this.inCdata = false;
+    }
+    return token;
+  }
+
+  private Token getMarkupCommentToken(String input) {
+    return this.getTokenOnFirstMatch(input, TokenTypes.MARKUP_COMMENT, this.MARKUP_COMMENT_PATTERN);
+  }
+
+  private Token getMarkupDeclToken(String input) {
+    return this.getTokenOnFirstMatch(input, TokenTypes.MARKUP_DECL, this.MARKUP_DECL_PATTERN);
+  }
+
   private Token getPlaceholderTokenWithKey(
       String input, Pattern regex, java.util.function.Function<String, String> parseKey) {
     Token token = this.getTokenOnFirstMatch(input, TokenTypes.PLACEHOLDER, regex);
@@ -222,7 +384,17 @@ public class Tokenizer {
 
   // Punctuation and symbols
   private Token getOperatorToken(String input) {
-    return this.getTokenOnFirstMatch(input, TokenTypes.OPERATOR, this.OPERATOR_PATTERN);
+    return Util.firstNotnull(
+        () -> this.getEntityToken(input),
+        () -> this.getTokenOnFirstMatch(input, TokenTypes.OPERATOR, this.OPERATOR_PATTERN));
+  }
+
+  // XML entities standing for operators, like "&lt;" for "<"
+  private Token getEntityToken(String input) {
+    if (this.ENTITY_PATTERN == null) {
+      return null;
+    }
+    return this.getTokenOnFirstMatch(input, TokenTypes.OPERATOR, this.ENTITY_PATTERN);
   }
 
   private Token getReservedWordToken(String input, Token previousToken) {

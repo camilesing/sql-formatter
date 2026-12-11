@@ -71,6 +71,32 @@ public class SqlFormatterTest {
   }
 
   @Test
+  public void mybatisWithDialect() {
+    String format =
+        SqlFormatter.of(Dialect.MySql)
+            .mybatis()
+            .format("SELECT * FROM t WHERE 1 = 1 <if test=\"a\">AND a = #{a}</if>");
+    assertEquals(
+        format,
+        "SELECT\n"
+            + "  *\n"
+            + "FROM\n"
+            + "  t\n"
+            + "WHERE\n"
+            + "  1 = 1\n"
+            + "  <if test=\"a\">AND a = #{a}</if>");
+  }
+
+  @Test
+  public void mybatisDialectName() {
+    String format =
+        SqlFormatter.of("mybatis:mysql").format("SELECT * FROM t WHERE a = #{a} AND b = ${b}");
+    assertEquals(
+        format,
+        "SELECT\n" + "  *\n" + "FROM\n" + "  t\n" + "WHERE\n" + "  a = #{a}\n" + "  AND b = ${b}");
+  }
+
+  @Test
   public void withIndexedParams() {
     String format = SqlFormatter.format("SELECT * FROM tbl WHERE foo = ?", Arrays.asList("'bar'"));
     assertEquals(format, "SELECT\n" + "  *\n" + "FROM\n" + "  tbl\n" + "WHERE\n" + "  foo = 'bar'");
