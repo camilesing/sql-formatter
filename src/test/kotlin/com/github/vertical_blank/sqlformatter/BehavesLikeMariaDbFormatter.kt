@@ -18,7 +18,7 @@ fun Suite.behavesLikeMariaDbFormatter(formatter: SqlFormatter.Formatter) {
     supportsAlterTable(formatter)
     supportsStrings(
       formatter,
-      listOf(StringLiteral.DOUBLE_QUOTE, StringLiteral.SINGLE_QUOTE, StringLiteral.BACK_QUOTE)
+      listOf(StringLiteral.DOUBLE_QUOTE, StringLiteral.SINGLE_QUOTE, StringLiteral.BACK_QUOTE),
     )
     supportsBetween(formatter)
     supportsOperators(
@@ -37,7 +37,7 @@ fun Suite.behavesLikeMariaDbFormatter(formatter: SqlFormatter.Formatter) {
         "&&",
         "||",
         ":=",
-      )
+      ),
     )
     supportsJoin(
       formatter,
@@ -49,42 +49,47 @@ fun Suite.behavesLikeMariaDbFormatter(formatter: SqlFormatter.Formatter) {
           "NATURAL LEFT OUTER JOIN",
           "NATURAL RIGHT JOIN",
           "NATURAL RIGHT OUTER JOIN",
-        )
+        ),
     )
 
     it("supports # comments") {
       expect(format("SELECT a # comment\nFROM b # comment"))
         .toBe(
           """
-      SELECT
-        a # comment
-      FROM
-        b # comment
-                """.trimIndent()
+          SELECT
+            a # comment
+          FROM
+            b # comment
+          """
+            .trimIndent()
         )
     }
 
     it("supports @variables") {
       expect(format("SELECT @foo, @bar"))
-        .toBe("""
-      SELECT
-        @foo,
-        @bar
-                """.trimIndent())
+        .toBe(
+          """
+          SELECT
+            @foo,
+            @bar
+          """
+            .trimIndent()
+        )
     }
 
     it("supports setting variables: @var :=") {
       expect(format("SET @foo := (SELECT * FROM tbl);"))
         .toBe(
           """
-      SET
-        @foo := (
-          SELECT
-            *
-          FROM
-            tbl
-        );
-                """.trimIndent()
+          SET
+            @foo := (
+              SELECT
+                *
+              FROM
+                tbl
+            );
+          """
+            .trimIndent()
         )
     }
   }

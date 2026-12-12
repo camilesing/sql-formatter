@@ -197,7 +197,7 @@ WHERE
 
 ## Build
 
-Building this library requires JDK 11 because of [ktfmt](https://github.com/facebookincubator/ktfmt).
+Building this library requires JDK 17 or later because of the [Spotless](https://github.com/diffplug/spotless) formatting toolchain ([ktfmt](https://github.com/facebook/ktfmt), google-java-format).
 
 
 [standard sql]: https://en.wikipedia.org/wiki/SQL:2011

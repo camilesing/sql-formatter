@@ -24,12 +24,12 @@ object RedshiftFormatterTest :
         supportsAlterTableModify(formatter)
         supportsStrings(
           formatter,
-          listOf(StringLiteral.DOUBLE_QUOTE, StringLiteral.SINGLE_QUOTE, StringLiteral.BACK_QUOTE)
+          listOf(StringLiteral.DOUBLE_QUOTE, StringLiteral.SINGLE_QUOTE, StringLiteral.BACK_QUOTE),
         )
         supportsSchema(formatter)
         supportsOperators(
           formatter,
-          listOf("%", "^", "|/", "||/", "<<", ">>", "&", "|", "~", "!", "!=", "||")
+          listOf("%", "^", "|/", "||/", "<<", ">>", "&", "|", "~", "!", "!=", "||"),
         )
         supportsJoin(formatter)
 
@@ -37,15 +37,16 @@ object RedshiftFormatterTest :
           expect(format("SELECT col1 FROM tbl ORDER BY col2 DESC LIMIT 10;"))
             .toBe(
               """
-        SELECT
-          col1
-        FROM
-          tbl
-        ORDER BY
-          col2 DESC
-        LIMIT
-          10;
-                    """.trimIndent()
+              SELECT
+                col1
+              FROM
+                tbl
+              ORDER BY
+                col2 DESC
+              LIMIT
+                10;
+              """
+                .trimIndent()
             )
         }
 
@@ -61,12 +62,13 @@ object RedshiftFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          col
-        FROM
-          -- This is a comment
-          MyTable;
-                    """.trimIndent()
+              SELECT
+                col
+              FROM
+                -- This is a comment
+                MyTable;
+              """
+                .trimIndent()
             )
         }
 
@@ -75,11 +77,12 @@ object RedshiftFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          @col1
-        FROM
-          tbl
-                    """.trimIndent()
+              SELECT
+                @col1
+              FROM
+                tbl
+              """
+                .trimIndent()
             )
         }
 
@@ -97,19 +100,20 @@ object RedshiftFormatterTest :
             )
             .toBe(
               """
-        COPY
-          schema.table
-        FROM
-          's3://bucket/file.csv'
-        IAM_ROLE
-          'arn:aws:iam::123456789:role/rolename'
-        FORMAT
-          AS CSV
-        DELIMITER
-          ',' QUOTE '"'
-        REGION
-          AS 'us-east-1'
-                    """.trimIndent()
+              COPY
+                schema.table
+              FROM
+                's3://bucket/file.csv'
+              IAM_ROLE
+                'arn:aws:iam::123456789:role/rolename'
+              FORMAT
+                AS CSV
+              DELIMITER
+                ',' QUOTE '"'
+              REGION
+                AS 'us-east-1'
+              """
+                .trimIndent()
             )
         }
       }

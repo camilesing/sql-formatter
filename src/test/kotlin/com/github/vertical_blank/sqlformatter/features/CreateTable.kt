@@ -22,13 +22,14 @@ fun Suite.supportsCreateTable(formatter: SqlFormatter.Formatter) {
         )
         .toBe(
           """
-      CREATE TABLE items (
-        a INT PRIMARY KEY,
-        b TEXT,
-        c INT NOT NULL,
-        doggie INT NOT NULL
-      );
-                """.trimIndent()
+          CREATE TABLE items (
+            a INT PRIMARY KEY,
+            b TEXT,
+            c INT NOT NULL,
+            doggie INT NOT NULL
+          );
+          """
+            .trimIndent()
         )
     }
   }

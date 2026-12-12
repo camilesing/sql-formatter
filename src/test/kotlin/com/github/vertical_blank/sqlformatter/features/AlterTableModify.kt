@@ -11,11 +11,12 @@ fun Suite.supportsAlterTableModify(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      ALTER TABLE
-        supplier
-      MODIFY
-        supplier_name char(100) NOT NULL;
-                """.trimIndent()
+          ALTER TABLE
+            supplier
+          MODIFY
+            supplier_name char(100) NOT NULL;
+          """
+            .trimIndent()
         )
     }
   }

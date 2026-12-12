@@ -20,12 +20,16 @@ public abstract class AbstractFormatter implements DialectConfigurator {
   protected Token previousReservedToken;
   private JSLikeList<Token> tokens;
   private int index;
+
   /** True between the tokens <![CDATA[ and ]]> of a CDATA section. */
   private boolean inCdata;
+
   /** Whether the current CDATA section is formatted as an inline block. */
   private boolean cdataInline;
+
   /** Number of inline blocks that do not belong to parentheses inside the current CDATA section. */
   private int cdataOuterDepth;
+
   /** Number of block levels opened by parentheses inside the current CDATA section. */
   private int cdataBlockLevels;
 

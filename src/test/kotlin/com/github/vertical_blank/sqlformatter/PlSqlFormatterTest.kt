@@ -31,8 +31,8 @@ object PlSqlFormatterTest :
             StringLiteral.DOUBLE_QUOTE,
             StringLiteral.SINGLE_QUOTE,
             StringLiteral.BACK_QUOTE,
-            StringLiteral.Q_SINGLE_QUOTE
-          )
+            StringLiteral.Q_SINGLE_QUOTE,
+          ),
         )
         supportsBetween(formatter)
         supportsSchema(formatter)
@@ -43,15 +43,16 @@ object PlSqlFormatterTest :
           expect(format("SELECT col1 FROM tbl ORDER BY col2 DESC FETCH FIRST 20 ROWS ONLY;"))
             .toBe(
               """
-        SELECT
-          col1
-        FROM
-          tbl
-        ORDER BY
-          col2 DESC
-        FETCH FIRST
-          20 ROWS ONLY;
-                    """.trimIndent()
+              SELECT
+                col1
+              FROM
+                tbl
+              ORDER BY
+                col2 DESC
+              FETCH FIRST
+                20 ROWS ONLY;
+              """
+                .trimIndent()
             )
         }
 
@@ -60,12 +61,13 @@ object PlSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          col
-        FROM
-          -- This is a comment
-          MyTable;
-                    """.trimIndent()
+              SELECT
+                col
+              FROM
+                -- This is a comment
+                MyTable;
+              """
+                .trimIndent()
             )
         }
 
@@ -74,12 +76,13 @@ object PlSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          my_col$1#,
-          col.2@
-        FROM
-          tbl
-                    """.trimIndent()
+              SELECT
+                my_col$1#,
+                col.2@
+              FROM
+                tbl
+              """
+                .trimIndent()
             )
         }
 
@@ -91,11 +94,12 @@ object PlSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        INSERT
-          Customers (ID, MoneyBalance, Address, City)
-        VALUES
-          (12, -123.4, 'Skagen 2111', 'Stv');
-                    """.trimIndent()
+              INSERT
+                Customers (ID, MoneyBalance, Address, City)
+              VALUES
+                (12, -123.4, 'Skagen 2111', 'Stv');
+              """
+                .trimIndent()
             )
         }
 
@@ -104,11 +108,12 @@ object PlSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          ?1,
-          ?25,
-          ?;
-                    """.trimIndent()
+              SELECT
+                ?1,
+                ?25,
+                ?;
+              """
+                .trimIndent()
             )
         }
 
@@ -120,7 +125,7 @@ object PlSqlFormatterTest :
                 "0" to "first",
                 "1" to "second",
                 "2" to "third",
-              )
+              ),
             )
           expect(result).toBe("SELECT\n" + "  second,\n" + "  third,\n" + "  first;")
         }
@@ -135,13 +140,14 @@ object PlSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          a,
-          b
-        FROM
-          t
-          CROSS APPLY fn(t.id)
-                    """.trimIndent()
+              SELECT
+                a,
+                b
+              FROM
+                t
+                CROSS APPLY fn(t.id)
+              """
+                .trimIndent()
             )
         }
 
@@ -150,22 +156,26 @@ object PlSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          N,
-          M
-        FROM
-          t
-                    """.trimIndent()
+              SELECT
+                N,
+                M
+              FROM
+                t
+              """
+                .trimIndent()
             )
         }
 
         it("formats simple SELECT with national characters") {
           val result = format("SELECT N'value'")
           expect(result)
-            .toBe("""
-        SELECT
-          N'value'
-                    """.trimIndent())
+            .toBe(
+              """
+              SELECT
+                N'value'
+              """
+                .trimIndent()
+            )
         }
 
         it("formats SELECT query with OUTER APPLY") {
@@ -173,13 +183,14 @@ object PlSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          a,
-          b
-        FROM
-          t
-          OUTER APPLY fn(t.id)
-                    """.trimIndent()
+              SELECT
+                a,
+                b
+              FROM
+                t
+                OUTER APPLY fn(t.id)
+              """
+                .trimIndent()
             )
         }
 
@@ -187,67 +198,69 @@ object PlSqlFormatterTest :
           val result =
             format(
               """
-        WITH t1(id, parent_id) AS (
-          -- Anchor member.
-          SELECT
-            id,
-            parent_id
-          FROM
-            tab1
-          WHERE
-            parent_id IS NULL
-          MINUS
-            -- Recursive member.
-          SELECT
-            t2.id,
-            t2.parent_id
-          FROM
-            tab1 t2,
-            t1
-          WHERE
-            t2.parent_id = t1.id
-        ) SEARCH BREADTH FIRST BY id SET order1,
-        another AS (SELECT * FROM dual)
-        SELECT id, parent_id FROM t1 ORDER BY order1;
-                    """.trimIndent()
+              WITH t1(id, parent_id) AS (
+                -- Anchor member.
+                SELECT
+                  id,
+                  parent_id
+                FROM
+                  tab1
+                WHERE
+                  parent_id IS NULL
+                MINUS
+                  -- Recursive member.
+                SELECT
+                  t2.id,
+                  t2.parent_id
+                FROM
+                  tab1 t2,
+                  t1
+                WHERE
+                  t2.parent_id = t1.id
+              ) SEARCH BREADTH FIRST BY id SET order1,
+              another AS (SELECT * FROM dual)
+              SELECT id, parent_id FROM t1 ORDER BY order1;
+              """
+                .trimIndent()
             )
           expect(result)
             .toBe(
               """
-        WITH t1(id, parent_id) AS (
-          -- Anchor member.
-          SELECT
-            id,
-            parent_id
-          FROM
-            tab1
-          WHERE
-            parent_id IS NULL
-          MINUS
-          -- Recursive member.
-          SELECT
-            t2.id,
-            t2.parent_id
-          FROM
-            tab1 t2,
-            t1
-          WHERE
-            t2.parent_id = t1.id
-        ) SEARCH BREADTH FIRST BY id SET order1,
-        another AS (
-          SELECT
-            *
-          FROM
-            dual
-        )
-        SELECT
-          id,
-          parent_id
-        FROM
-          t1
-        ORDER BY
-          order1;
-                    """.trimIndent()
+              WITH t1(id, parent_id) AS (
+                -- Anchor member.
+                SELECT
+                  id,
+                  parent_id
+                FROM
+                  tab1
+                WHERE
+                  parent_id IS NULL
+                MINUS
+                -- Recursive member.
+                SELECT
+                  t2.id,
+                  t2.parent_id
+                FROM
+                  tab1 t2,
+                  t1
+                WHERE
+                  t2.parent_id = t1.id
+              ) SEARCH BREADTH FIRST BY id SET order1,
+              another AS (
+                SELECT
+                  *
+                FROM
+                  dual
+              )
+              SELECT
+                id,
+                parent_id
+              FROM
+                t1
+              ORDER BY
+                order1;
+              """
+                .trimIndent()
             )
         }
 
@@ -255,67 +268,69 @@ object PlSqlFormatterTest :
           val result =
             format(
               """
-        WITH t1(id, parent_id) AS (
-          -- Anchor member.
-          SELECT
-            id,
-            parent_id
-          FROM
-            tab1
-          WHERE
-            parent_id IS NULL
-          MINUS
-            -- Recursive member.
-          SELECT
-            t2.id,
-            t2.parent_id
-          FROM
-            tab1 t2,
-            t1
-          WHERE
-            t2.parent_id = t1.id
-        ) SEARCH BREADTH FIRST by id set order1,
-        another AS (SELECT * FROM dual)
-        SELECT id, parent_id FROM t1 ORDER BY order1;
-                    """.trimIndent()
+              WITH t1(id, parent_id) AS (
+                -- Anchor member.
+                SELECT
+                  id,
+                  parent_id
+                FROM
+                  tab1
+                WHERE
+                  parent_id IS NULL
+                MINUS
+                  -- Recursive member.
+                SELECT
+                  t2.id,
+                  t2.parent_id
+                FROM
+                  tab1 t2,
+                  t1
+                WHERE
+                  t2.parent_id = t1.id
+              ) SEARCH BREADTH FIRST by id set order1,
+              another AS (SELECT * FROM dual)
+              SELECT id, parent_id FROM t1 ORDER BY order1;
+              """
+                .trimIndent()
             )
           expect(result)
             .toBe(
               """
-        WITH t1(id, parent_id) AS (
-          -- Anchor member.
-          SELECT
-            id,
-            parent_id
-          FROM
-            tab1
-          WHERE
-            parent_id IS NULL
-          MINUS
-          -- Recursive member.
-          SELECT
-            t2.id,
-            t2.parent_id
-          FROM
-            tab1 t2,
-            t1
-          WHERE
-            t2.parent_id = t1.id
-        ) SEARCH BREADTH FIRST by id set order1,
-        another AS (
-          SELECT
-            *
-          FROM
-            dual
-        )
-        SELECT
-          id,
-          parent_id
-        FROM
-          t1
-        ORDER BY
-          order1;
-                    """.trimIndent()
+              WITH t1(id, parent_id) AS (
+                -- Anchor member.
+                SELECT
+                  id,
+                  parent_id
+                FROM
+                  tab1
+                WHERE
+                  parent_id IS NULL
+                MINUS
+                -- Recursive member.
+                SELECT
+                  t2.id,
+                  t2.parent_id
+                FROM
+                  tab1 t2,
+                  t1
+                WHERE
+                  t2.parent_id = t1.id
+              ) SEARCH BREADTH FIRST by id set order1,
+              another AS (
+                SELECT
+                  *
+                FROM
+                  dual
+              )
+              SELECT
+                id,
+                parent_id
+              FROM
+                t1
+              ORDER BY
+                order1;
+              """
+                .trimIndent()
             )
         }
       }

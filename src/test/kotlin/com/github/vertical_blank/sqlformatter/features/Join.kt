@@ -8,7 +8,7 @@ import org.spekframework.spek2.style.specification.Suite
 fun Suite.supportsJoin(
   formatter: SqlFormatter.Formatter,
   without: List<String> = listOf(),
-  additionally: List<String> = listOf()
+  additionally: List<String> = listOf(),
 ) {
   with(formatter) {
     val unsupportedJoinRegex =
@@ -26,7 +26,8 @@ fun Suite.supportsJoin(
         FROM
           tbl1
           $join tbl2
-                    """.trimIndent()
+                    """
+              .trimIndent()
           )
       }
     }
@@ -55,7 +56,8 @@ fun Suite.supportsJoin(
               """
           SELECT customer_id.from, COUNT(order_id) AS total FROM customers
           $join orders ON customers.customer_id = orders.customer_id;
-                        """.trimIndent()
+                        """
+                .trimIndent()
             )
           expect(result)
             .toBe(
@@ -66,7 +68,8 @@ fun Suite.supportsJoin(
           FROM
             customers
             $join orders ON customers.customer_id = orders.customer_id;
-                        """.trimIndent()
+                        """
+                .trimIndent()
             )
         }
       }

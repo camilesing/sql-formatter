@@ -8,10 +8,14 @@ fun Suite.supportsSchema(formatter: SqlFormatter.Formatter) {
   with(formatter) {
     it("formats simple SET SCHEMA statements") {
       val result = format("SET SCHEMA schema1;")
-      expect(result).toBe("""
-      SET SCHEMA
-        schema1;
-                """.trimIndent())
+      expect(result)
+        .toBe(
+          """
+          SET SCHEMA
+            schema1;
+          """
+            .trimIndent()
+        )
     }
   }
 }

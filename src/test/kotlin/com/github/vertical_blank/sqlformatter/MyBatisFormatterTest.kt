@@ -17,29 +17,31 @@ object MyBatisFormatterTest :
           val result =
             format(
               """
-                SELECT * FROM users
-                <where>
-                  <if test="name != null">AND name = #{name}</if>
-                  <if test="email != null">AND email = #{email}</if>
-                </where>
-                ORDER BY id DESC
-              """.trimIndent()
+              SELECT * FROM users
+              <where>
+                <if test="name != null">AND name = #{name}</if>
+                <if test="email != null">AND email = #{email}</if>
+              </where>
+              ORDER BY id DESC
+              """
+                .trimIndent()
             )
 
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  users
-                  <where>
-                    <if test="name != null">AND name = #{name}</if>
-                    <if test="email != null">AND email = #{email}</if>
-                  </where>
-                ORDER BY
-                  id DESC
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                users
+                <where>
+                  <if test="name != null">AND name = #{name}</if>
+                  <if test="email != null">AND email = #{email}</if>
+                </where>
+              ORDER BY
+                id DESC
+              """
+                .trimIndent()
             )
         }
 
@@ -47,24 +49,26 @@ object MyBatisFormatterTest :
           val result =
             format(
               """
-                SELECT * FROM users WHERE id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
-              """.trimIndent()
+              SELECT * FROM users WHERE id IN
+              <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+              """
+                .trimIndent()
             )
 
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  users
-                WHERE
-                  id IN
-                  <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                  </foreach>
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                users
+              WHERE
+                id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                  #{id}
+                </foreach>
+              """
+                .trimIndent()
             )
         }
 
@@ -72,27 +76,29 @@ object MyBatisFormatterTest :
           val result =
             format(
               """
-                UPDATE users
-                <set>
-                  <if test="name != null">name = #{name},</if>
-                  <if test="email != null">email = #{email}</if>
-                </set>
-                WHERE id = #{id}
-              """.trimIndent()
+              UPDATE users
+              <set>
+                <if test="name != null">name = #{name},</if>
+                <if test="email != null">email = #{email}</if>
+              </set>
+              WHERE id = #{id}
+              """
+                .trimIndent()
             )
 
           expect(result)
             .toBe(
               """
-                UPDATE
-                  users
-                  <set>
-                    <if test="name != null">name = #{name},</if>
-                    <if test="email != null">email = #{email}</if>
-                  </set>
-                WHERE
-                  id = #{id}
-              """.trimIndent()
+              UPDATE
+                users
+                <set>
+                  <if test="name != null">name = #{name},</if>
+                  <if test="email != null">email = #{email}</if>
+                </set>
+              WHERE
+                id = #{id}
+              """
+                .trimIndent()
             )
         }
 
@@ -100,26 +106,28 @@ object MyBatisFormatterTest :
           val result =
             format(
               """
-                SELECT * FROM users
-                <choose>
-                  <when test="name != null">name = #{name}</when>
-                  <otherwise>'anonymous'</otherwise>
-                </choose>
-              """.trimIndent()
+              SELECT * FROM users
+              <choose>
+                <when test="name != null">name = #{name}</when>
+                <otherwise>'anonymous'</otherwise>
+              </choose>
+              """
+                .trimIndent()
             )
 
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  users
-                  <choose>
-                    <when test="name != null">name = #{name}</when>
-                    <otherwise>'anonymous'</otherwise>
-                  </choose>
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                users
+                <choose>
+                  <when test="name != null">name = #{name}</when>
+                  <otherwise>'anonymous'</otherwise>
+                </choose>
+              """
+                .trimIndent()
             )
         }
 
@@ -127,24 +135,26 @@ object MyBatisFormatterTest :
           val result =
             format(
               """
-                SELECT * FROM users
-                <trim prefix="WHERE" prefixOverrides="AND |OR ">
-                  <if test="name != null">AND name = #{name}</if>
-                </trim>
-              """.trimIndent()
+              SELECT * FROM users
+              <trim prefix="WHERE" prefixOverrides="AND |OR ">
+                <if test="name != null">AND name = #{name}</if>
+              </trim>
+              """
+                .trimIndent()
             )
 
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  users
-                  <trim prefix="WHERE" prefixOverrides="AND |OR ">
-                    <if test="name != null">AND name = #{name}</if>
-                  </trim>
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                users
+                <trim prefix="WHERE" prefixOverrides="AND |OR ">
+                  <if test="name != null">AND name = #{name}</if>
+                </trim>
+              """
+                .trimIndent()
             )
         }
 
@@ -152,23 +162,25 @@ object MyBatisFormatterTest :
           val result =
             format(
               """
-                INSERT INTO users (name, email) VALUES
-                <foreach collection="list" item="u" separator=",">
-                  (#{u.name}, #{u.email})
-                </foreach>
-              """.trimIndent()
+              INSERT INTO users (name, email) VALUES
+              <foreach collection="list" item="u" separator=",">
+                (#{u.name}, #{u.email})
+              </foreach>
+              """
+                .trimIndent()
             )
 
           expect(result)
             .toBe(
               """
-                INSERT INTO
-                  users (name, email)
-                VALUES
-                  <foreach collection="list" item="u" separator=",">
-                    (#{u.name}, #{u.email})
-                  </foreach>
-              """.trimIndent()
+              INSERT INTO
+                users (name, email)
+              VALUES
+                <foreach collection="list" item="u" separator=",">
+                  (#{u.name}, #{u.email})
+                </foreach>
+              """
+                .trimIndent()
             )
         }
 
@@ -176,29 +188,31 @@ object MyBatisFormatterTest :
           val result =
             format(
               """
-                <select id="find" resultType="User">
-                  <bind name="pattern" value="'%' + name + '%'"/>
-                  SELECT
-                    <include refid="userColumns"/>
-                  FROM users
-                  WHERE name LIKE #{pattern}
-                </select>
-              """.trimIndent()
+              <select id="find" resultType="User">
+                <bind name="pattern" value="'%' + name + '%'"/>
+                SELECT
+                  <include refid="userColumns"/>
+                FROM users
+                WHERE name LIKE #{pattern}
+              </select>
+              """
+                .trimIndent()
             )
 
           expect(result)
             .toBe(
               """
-                <select id="find" resultType="User">
-                  <bind name="pattern" value="'%' + name + '%'"/>
-                  SELECT
-                    <include refid="userColumns"/>
-                  FROM
-                    users
-                  WHERE
-                    name LIKE #{pattern}
-                </select>
-              """.trimIndent()
+              <select id="find" resultType="User">
+                <bind name="pattern" value="'%' + name + '%'"/>
+                SELECT
+                  <include refid="userColumns"/>
+                FROM
+                  users
+                WHERE
+                  name LIKE #{pattern}
+              </select>
+              """
+                .trimIndent()
             )
         }
 
@@ -211,16 +225,17 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                <script>
-                  SELECT
-                    *
-                  FROM
-                    users
-                    <where>
-                      <if test='name != null'>AND name = #{name}</if>
-                    </where>
-                </script>
-              """.trimIndent()
+              <script>
+                SELECT
+                  *
+                FROM
+                  users
+                  <where>
+                    <if test='name != null'>AND name = #{name}</if>
+                  </where>
+              </script>
+              """
+                .trimIndent()
             )
         }
 
@@ -230,16 +245,17 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  <if test="a">
-                    CASE
-                      WHEN x THEN 1
-                      ELSE 2
-                    END
-                  </if>
-                FROM
-                  t
-              """.trimIndent()
+              SELECT
+                <if test="a">
+                  CASE
+                    WHEN x THEN 1
+                    ELSE 2
+                  END
+                </if>
+              FROM
+                t
+              """
+                .trimIndent()
             )
         }
 
@@ -247,22 +263,23 @@ object MyBatisFormatterTest :
           val result =
             format(
               "SELECT * FROM t WHERE 1 = 1 <if test=\"a\">AND a = #{a}</if>",
-              FormatConfig.builder().maxColumnLength(10).build()
+              FormatConfig.builder().maxColumnLength(10).build(),
             )
 
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  1 = 1
-                  <if test="a">
-                    AND a = #{a}
-                  </if>
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                1 = 1
+                <if test="a">
+                  AND a = #{a}
+                </if>
+              """
+                .trimIndent()
             )
         }
 
@@ -272,14 +289,15 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                select
-                  *
-                from
-                  t
-                where
-                  a = #{a,jdbcType=VARCHAR}
-                  and b = ${'$'}{b}
-              """.trimIndent()
+              select
+                *
+              from
+                t
+              where
+                a = #{a,jdbcType=VARCHAR}
+                and b = ${'$'}{b}
+              """
+                .trimIndent()
             )
         }
 
@@ -287,22 +305,23 @@ object MyBatisFormatterTest :
           val result =
             format(
               "select * from t where a = #{a,jdbcType=VARCHAR} and b = ${'$'}{b} limit 1",
-              FormatConfig.builder().uppercase(true).build()
+              FormatConfig.builder().uppercase(true).build(),
             )
 
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  a = #{a,jdbcType=VARCHAR}
-                  AND b = ${'$'}{b}
-                LIMIT
-                  1
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                a = #{a,jdbcType=VARCHAR}
+                AND b = ${'$'}{b}
+              LIMIT
+                1
+              """
+                .trimIndent()
             )
         }
 
@@ -310,20 +329,21 @@ object MyBatisFormatterTest :
           val result =
             format(
               "SELECT * FROM t WHERE a = #{a} AND b = ${'$'}{b}",
-              mapOf("a" to "'x'", "b" to "tbl")
+              mapOf("a" to "'x'", "b" to "tbl"),
             )
 
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  a = 'x'
-                  AND b = tbl
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                a = 'x'
+                AND b = tbl
+              """
+                .trimIndent()
             )
         }
 
@@ -333,14 +353,15 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  a = 'x'
-                  AND b = #{b}
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                a = 'x'
+                AND b = #{b}
+              """
+                .trimIndent()
             )
         }
 
@@ -350,14 +371,15 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  a = #{a}
-                  AND b = 'y'
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                a = #{a}
+                AND b = 'y'
+              """
+                .trimIndent()
             )
         }
 
@@ -367,13 +389,14 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  a # note
-                FROM
-                  t -- trailing
-                WHERE
-                  x = #{x}
-              """.trimIndent()
+              SELECT
+                a # note
+              FROM
+                t -- trailing
+              WHERE
+                x = #{x}
+              """
+                .trimIndent()
             )
         }
 
@@ -383,15 +406,16 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  age &gt; 18
-                  AND a &lt;= b
-                  AND c &lt;&gt; d
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                age &gt; 18
+                AND a &lt;= b
+                AND c &lt;&gt; d
+              """
+                .trimIndent()
             )
         }
 
@@ -401,16 +425,17 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  a < b
-                  AND c > 5
-                  AND create_time < #{end}
-                  AND d < e
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                a < b
+                AND c > 5
+                AND create_time < #{end}
+                AND d < e
+              """
+                .trimIndent()
             )
         }
 
@@ -420,14 +445,15 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  1 = 1
-                  <if test="a < b">AND a < b</if>
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                1 = 1
+                <if test="a < b">AND a < b</if>
+              """
+                .trimIndent()
             )
         }
 
@@ -437,13 +463,14 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  create_time <![CDATA[ <= ]]> #{endTime}
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                create_time <![CDATA[ <= ]]> #{endTime}
+              """
+                .trimIndent()
             )
         }
 
@@ -456,16 +483,17 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  <![CDATA[
-                    create_time >= '2020-01-01'
-                    AND create_time < '2021-01-01'
-                  ]]>
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                <![CDATA[
+                  create_time >= '2020-01-01'
+                  AND create_time < '2021-01-01'
+                ]]>
+              """
+                .trimIndent()
             )
         }
 
@@ -476,16 +504,17 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  x = 1 <![CDATA[ ) OR a > 0 ]]>
-                  AND d = 3
-                ORDER BY
-                  e
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                x = 1 <![CDATA[ ) OR a > 0 ]]>
+                AND d = 3
+              ORDER BY
+                e
+              """
+                .trimIndent()
             )
         }
 
@@ -498,20 +527,21 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  x = 1
-                  <![CDATA[
-                    )
-                    AND aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa > 0
-                  ]]>
-                  AND f = 3
-                ORDER BY
-                  g
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                x = 1
+                <![CDATA[
+                  )
+                  AND aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa > 0
+                ]]>
+                AND f = 3
+              ORDER BY
+                g
+              """
+                .trimIndent()
             )
         }
 
@@ -521,13 +551,14 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  a,
-                  <!-- name -->
-                  b
-                FROM
-                  t
-              """.trimIndent()
+              SELECT
+                a,
+                <!-- name -->
+                b
+              FROM
+                t
+              """
+                .trimIndent()
             )
         }
 
@@ -541,14 +572,15 @@ object MyBatisFormatterTest :
           expect(result)
             .toBe(
               """
-                SELECT
-                  *
-                FROM
-                  t
-                WHERE
-                  a => 4
-                  <if test="b">AND b = #{b}</if>
-              """.trimIndent()
+              SELECT
+                *
+              FROM
+                t
+              WHERE
+                a => 4
+                <if test="b">AND b = #{b}</if>
+              """
+                .trimIndent()
             )
         }
 
@@ -556,40 +588,42 @@ object MyBatisFormatterTest :
           val result =
             format(
               """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-                <mapper namespace="com.example.UserMapper">
-                <!-- users -->
-                <resultMap id="BaseResultMap" type="User"><id column="id" property="id"/><result column="name" property="name"/></resultMap>
-                <sql id="cols">id, name</sql>
-                <select id="find" resultMap="BaseResultMap">SELECT <include refid="cols"/> FROM users <where><if test="name != null">AND name = #{name}</if></where></select>
-                </mapper>
-              """.trimIndent()
+              <?xml version="1.0" encoding="UTF-8"?>
+              <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+              <mapper namespace="com.example.UserMapper">
+              <!-- users -->
+              <resultMap id="BaseResultMap" type="User"><id column="id" property="id"/><result column="name" property="name"/></resultMap>
+              <sql id="cols">id, name</sql>
+              <select id="find" resultMap="BaseResultMap">SELECT <include refid="cols"/> FROM users <where><if test="name != null">AND name = #{name}</if></where></select>
+              </mapper>
+              """
+                .trimIndent()
             )
 
           expect(result)
             .toBe(
               """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-                <mapper namespace="com.example.UserMapper">
-                  <!-- users -->
-                  <resultMap id="BaseResultMap" type="User">
-                    <id column="id" property="id"/>
-                    <result column="name" property="name"/>
-                  </resultMap>
-                  <sql id="cols">id, name</sql>
-                  <select id="find" resultMap="BaseResultMap">
-                    SELECT
-                      <include refid="cols"/>
-                    FROM
-                      users
-                      <where>
-                        <if test="name != null">AND name = #{name}</if>
-                      </where>
-                  </select>
-                </mapper>
-              """.trimIndent()
+              <?xml version="1.0" encoding="UTF-8"?>
+              <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+              <mapper namespace="com.example.UserMapper">
+                <!-- users -->
+                <resultMap id="BaseResultMap" type="User">
+                  <id column="id" property="id"/>
+                  <result column="name" property="name"/>
+                </resultMap>
+                <sql id="cols">id, name</sql>
+                <select id="find" resultMap="BaseResultMap">
+                  SELECT
+                    <include refid="cols"/>
+                  FROM
+                    users
+                    <where>
+                      <if test="name != null">AND name = #{name}</if>
+                    </where>
+                </select>
+              </mapper>
+              """
+                .trimIndent()
             )
         }
       }
@@ -604,15 +638,16 @@ object MyBatisFormatterTest :
         expect(result)
           .toBe(
             """
-              SELECT
-                *
-              FROM
-                t
-              WHERE
-                a = :a
-                AND b = #{b}
-                AND c = ${'$'}{c}
-            """.trimIndent()
+            SELECT
+              *
+            FROM
+              t
+            WHERE
+              a = :a
+              AND b = #{b}
+              AND c = ${'$'}{c}
+            """
+              .trimIndent()
           )
       }
 
@@ -623,14 +658,15 @@ object MyBatisFormatterTest :
         expect(result)
           .toBe(
             """
-              SELECT
-                *
-              FROM
-                #temp
-              WHERE
-                a = @a
-                AND b = #{b}
-            """.trimIndent()
+            SELECT
+              *
+            FROM
+              #temp
+            WHERE
+              a = @a
+              AND b = #{b}
+            """
+              .trimIndent()
           )
       }
     }

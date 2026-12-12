@@ -11,11 +11,12 @@ fun Suite.supportsAlterTable(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      ALTER TABLE
-        supplier
-      ALTER COLUMN
-        supplier_name VARCHAR(100) NOT NULL;
-                """.trimIndent()
+          ALTER TABLE
+            supplier
+          ALTER COLUMN
+            supplier_name VARCHAR(100) NOT NULL;
+          """
+            .trimIndent()
         )
     }
   }

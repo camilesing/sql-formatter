@@ -29,8 +29,8 @@ object TSqlFormatterTest :
             StringLiteral.DOUBLE_QUOTE,
             StringLiteral.SINGLE_QUOTE,
             StringLiteral.N_SINGLE_QUOTE,
-            StringLiteral.BRACKET
-          )
+            StringLiteral.BRACKET,
+          ),
         )
         supportsBetween(formatter)
         supportsSchema(formatter)
@@ -54,7 +54,7 @@ object TSqlFormatterTest :
             "&=",
             "^=",
             "::",
-          )
+          ),
         )
         supportsJoin(formatter, without = listOf("NATURAL"))
 
@@ -68,11 +68,12 @@ object TSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        INSERT
-          Customers (ID, MoneyBalance, Address, City)
-        VALUES
-          (12, -123.4, 'Skagen 2111', 'Stv');
-                    """.trimIndent()
+              INSERT
+                Customers (ID, MoneyBalance, Address, City)
+              VALUES
+                (12, -123.4, 'Skagen 2111', 'Stv');
+              """
+                .trimIndent()
             )
         }
 
@@ -81,11 +82,12 @@ object TSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          @variable,
-          @"var name",
-          @[var name];
-                    """.trimIndent()
+              SELECT
+                @variable,
+                @"var name",
+                @[var name];
+              """
+                .trimIndent()
             )
         }
 
@@ -97,16 +99,17 @@ object TSqlFormatterTest :
                 "variable" to "'var value'",
                 "var name1" to "'var value1'",
                 "var name2" to "'var value2'",
-              )
+              ),
             )
           expect(result)
             .toBe(
               """
-        SELECT
-          'var value',
-          'var value1',
-          'var value2';
-                    """.trimIndent()
+              SELECT
+                'var value',
+                'var value1',
+                'var value2';
+              """
+                .trimIndent()
             )
         }
 
@@ -115,13 +118,14 @@ object TSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          a,
-          b
-        FROM
-          t
-          CROSS JOIN t2 on t.id = t2.id_t
-                    """.trimIndent()
+              SELECT
+                a,
+                b
+              FROM
+                t
+                CROSS JOIN t2 on t.id = t2.id_t
+              """
+                .trimIndent()
             )
         }
       }

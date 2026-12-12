@@ -30,8 +30,8 @@ object PostgreSqlFormatterTest :
             StringLiteral.SINGLE_QUOTE,
             StringLiteral.U_DOUBLE_QUOTE,
             StringLiteral.U_SINGLE_QUOTE,
-            StringLiteral.DOLLAR
-          )
+            StringLiteral.DOLLAR,
+          ),
         )
         supportsBetween(formatter)
         supportsSchema(formatter)
@@ -64,7 +64,7 @@ object PostgreSqlFormatterTest :
             "!~",
             "@@",
             "@@@",
-          )
+          ),
         )
         supportsJoin(formatter)
 
@@ -73,12 +73,13 @@ object PostgreSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          $1,
-          $2
-        FROM
-          tbl
-                    """.trimIndent()
+              SELECT
+                $1,
+                $2
+              FROM
+                tbl
+              """
+                .trimIndent()
             )
         }
 
@@ -86,17 +87,18 @@ object PostgreSqlFormatterTest :
           val result =
             format(
               "SELECT \$1, \$2 FROM tbl",
-              mapOf("1" to """"variable value"""", "2" to """"blah"""")
+              mapOf("1" to """"variable value"""", "2" to """"blah""""),
             )
           expect(result)
             .toBe(
               """
-        SELECT
-          "variable value",
-          "blah"
-        FROM
-          tbl
-                    """.trimIndent()
+              SELECT
+                "variable value",
+                "blah"
+              FROM
+                tbl
+              """
+                .trimIndent()
             )
         }
 
@@ -110,15 +112,16 @@ object PostgreSqlFormatterTest :
                   "bar" to "'Hello'",
                   "field" to "some_col",
                   "val" to 7,
-                )
+                ),
               )
             )
             .toBe(
               """
-        foo = 'Hello'
-        AND some_col = 10
-        OR col = 7
-                    """.trimIndent()
+              foo = 'Hello'
+              AND some_col = 10
+              OR col = 7
+              """
+                .trimIndent()
             )
         }
       }

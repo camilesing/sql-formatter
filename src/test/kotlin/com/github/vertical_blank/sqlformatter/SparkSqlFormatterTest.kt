@@ -25,13 +25,13 @@ object SparkSqlFormatterTest :
         supportsAlterTable(formatter)
         supportsStrings(
           formatter,
-          listOf(StringLiteral.DOUBLE_QUOTE, StringLiteral.SINGLE_QUOTE, StringLiteral.BACK_QUOTE)
+          listOf(StringLiteral.DOUBLE_QUOTE, StringLiteral.SINGLE_QUOTE, StringLiteral.BACK_QUOTE),
         )
         supportsBetween(formatter)
         supportsSchema(formatter)
         supportsOperators(
           formatter,
-          listOf("!=", "%", "|", "&", "^", "~", "!", "<=>", "%", "&&", "||", "==", "->")
+          listOf("!=", "%", "|", "&", "^", "~", "!", "<=>", "%", "&&", "||", "==", "->"),
         )
         supportsJoin(
           formatter,
@@ -53,7 +53,7 @@ object SparkSqlFormatterTest :
               "NATURAL RIGHT OUTER JOIN",
               "NATURAL RIGHT SEMI JOIN",
               "NATURAL SEMI JOIN",
-            )
+            ),
         )
 
         it("formats WINDOW specification as top level") {
@@ -64,19 +64,20 @@ object SparkSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          *,
-          LAG(value) OVER wnd AS next_value
-        FROM
-          tbl
-        WINDOW
-          wnd as (
-            PARTITION BY
-              id
-            ORDER BY
-              time
-          );
-                    """.trimIndent()
+              SELECT
+                *,
+                LAG(value) OVER wnd AS next_value
+              FROM
+                tbl
+              WINDOW
+                wnd as (
+                  PARTITION BY
+                    id
+                  ORDER BY
+                    time
+                );
+              """
+                .trimIndent()
             )
         }
 
@@ -88,12 +89,13 @@ object SparkSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          window(time, "1 hour").start AS window_start,
-          window(time, "1 hour").end AS window_end
-        FROM
-          tbl;
-                    """.trimIndent()
+              SELECT
+                window(time, "1 hour").start AS window_start,
+                window(time, "1 hour").end AS window_end
+              FROM
+                tbl;
+              """
+                .trimIndent()
             )
         }
 
@@ -102,9 +104,10 @@ object SparkSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          ${"$"}{var_name};
-                    """.trimIndent()
+              SELECT
+                ${"$"}{var_name};
+              """
+                .trimIndent()
             )
         }
 
@@ -120,10 +123,11 @@ object SparkSqlFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          'var one',
-          'var two';
-                    """.trimIndent()
+              SELECT
+                'var one',
+                'var two';
+              """
+                .trimIndent()
             )
         }
       }

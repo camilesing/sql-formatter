@@ -16,12 +16,14 @@ object ModifiedFormatterTest :
           expect(result)
             .toBe(
               """
-        SELECT
-          *
-        FROM
-          TABLE
-        WHERE
-          A => 4""".trimIndent()
+              SELECT
+                *
+              FROM
+                TABLE
+              WHERE
+                A => 4
+              """
+                .trimIndent()
             )
         }
       }
@@ -34,12 +36,14 @@ object ModifiedFormatterTest :
         expect(result)
           .toBe(
             """
-        SELECT
-          *
-        FROM
-          TABLE
-        WHERE
-          A := 4""".trimIndent()
+            SELECT
+              *
+            FROM
+              TABLE
+            WHERE
+              A := 4
+            """
+              .trimIndent()
           )
       }
 
@@ -52,11 +56,12 @@ object ModifiedFormatterTest :
         expect(result)
           .toBe(
             """
-        SELECT
-          a - - x
-        FROM
-          t
-                """.trimIndent()
+            SELECT
+              a - - x
+            FROM
+              t
+            """
+              .trimIndent()
           )
       }
 
@@ -69,11 +74,12 @@ object ModifiedFormatterTest :
         expect(result)
           .toBe(
             """
-        SELECT
-          ' a b '
-        FROM
-          t
-                """.trimIndent()
+            SELECT
+              ' a b '
+            FROM
+              t
+            """
+              .trimIndent()
           )
       }
 
@@ -86,11 +92,12 @@ object ModifiedFormatterTest :
         expect(result)
           .toBe(
             """
-        SELECT
-          count ( a )
-        FROM
-          t
-                """.trimIndent()
+            SELECT
+              count ( a )
+            FROM
+              t
+            """
+              .trimIndent()
           )
       }
 

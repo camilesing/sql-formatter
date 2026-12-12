@@ -22,7 +22,7 @@ object Db2FormatterTest :
         supportsAlterTable(formatter)
         supportsStrings(
           formatter,
-          listOf(StringLiteral.DOUBLE_QUOTE, StringLiteral.SINGLE_QUOTE, StringLiteral.BACK_QUOTE)
+          listOf(StringLiteral.DOUBLE_QUOTE, StringLiteral.SINGLE_QUOTE, StringLiteral.BACK_QUOTE),
         )
         supportsBetween(formatter)
         supportsSchema(formatter)
@@ -32,15 +32,16 @@ object Db2FormatterTest :
           expect(format("SELECT col1 FROM tbl ORDER BY col2 DESC FETCH FIRST 20 ROWS ONLY;"))
             .toBe(
               """
-          SELECT
-            col1
-          FROM
-            tbl
-          ORDER BY
-            col2 DESC
-          FETCH FIRST
-            20 ROWS ONLY;
-                        """.trimIndent()
+              SELECT
+                col1
+              FROM
+                tbl
+              ORDER BY
+                col2 DESC
+              FETCH FIRST
+                20 ROWS ONLY;
+              """
+                .trimIndent()
             )
         }
       }

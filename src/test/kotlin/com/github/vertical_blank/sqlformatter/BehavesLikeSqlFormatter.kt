@@ -17,12 +17,13 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        count(*),
-        Column1
-      FROM
-        Table1;
-                """.trimIndent()
+          SELECT
+            count(*),
+            Column1
+          FROM
+            Table1;
+          """
+            .trimIndent()
         )
     }
 
@@ -34,14 +35,15 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        DISTINCT name,
-        ROUND(age / 7) field1,
-        18 + 20 AS field2,
-        'some string'
-      FROM
-        foo;
-                """.trimIndent()
+          SELECT
+            DISTINCT name,
+            ROUND(age / 7) field1,
+            18 + 20 AS field2,
+            'some string'
+          FROM
+            foo;
+          """
+            .trimIndent()
         )
     }
 
@@ -56,19 +58,20 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        *
-      FROM
-        foo
-      WHERE
-        Column1 = 'testing'
-        AND (
-          (
-            Column2 = Column3
-            OR Column4 >= NOW()
-          )
-        );
-                """.trimIndent()
+          SELECT
+            *
+          FROM
+            foo
+          WHERE
+            Column1 = 'testing'
+            AND (
+              (
+                Column2 = Column3
+                OR Column4 >= NOW()
+              )
+            );
+          """
+            .trimIndent()
         )
     }
 
@@ -83,30 +86,35 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        *
-      FROM
-        foo
-      WHERE
-        name = 'John'
-      GROUP BY
-        some_column
-      HAVING
-        column > 10
-      ORDER BY
-        other_column
-      LIMIT
-        5;
-                """.trimIndent()
+          SELECT
+            *
+          FROM
+            foo
+          WHERE
+            name = 'John'
+          GROUP BY
+            some_column
+          HAVING
+            column > 10
+          ORDER BY
+            other_column
+          LIMIT
+            5;
+          """
+            .trimIndent()
         )
     }
 
     it("formats LIMIT with two comma-separated values on single line") {
       val result = format("LIMIT 5, 10;")
-      expect(result).toBe("""
-      LIMIT
-        5, 10;
-                """.trimIndent())
+      expect(result)
+        .toBe(
+          """
+          LIMIT
+            5, 10;
+          """
+            .trimIndent()
+        )
     }
 
     it("formats LIMIT of single value followed by another SELECT using commas") {
@@ -114,29 +122,38 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      LIMIT
-        5;
-      SELECT
-        foo,
-        bar;
-                """.trimIndent()
+          LIMIT
+            5;
+          SELECT
+            foo,
+            bar;
+          """
+            .trimIndent()
         )
     }
 
     it("formats LIMIT of single value and OFFSET") {
       val result = format("LIMIT 5 OFFSET 8;")
-      expect(result).toBe("""
-      LIMIT
-        5 OFFSET 8;
-                """.trimIndent())
+      expect(result)
+        .toBe(
+          """
+          LIMIT
+            5 OFFSET 8;
+          """
+            .trimIndent()
+        )
     }
 
     it("recognizes LIMIT in lowercase") {
       val result = format("limit 5, 10;")
-      expect(result).toBe("""
-      limit
-        5, 10;
-                """.trimIndent())
+      expect(result)
+        .toBe(
+          """
+          limit
+            5, 10;
+          """
+            .trimIndent()
+        )
     }
 
     it("preserves case of keywords") {
@@ -144,14 +161,15 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      select
-        distinct *
-      frOM
-        foo
-      WHERe
-        a > 1
-        and b = 3
-                """.trimIndent()
+          select
+            distinct *
+          frOM
+            foo
+          WHERe
+            a > 1
+            and b = 3
+          """
+            .trimIndent()
         )
     }
 
@@ -161,21 +179,22 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        *,
-        SUM(*) AS sum
-      FROM
-        (
           SELECT
-            *
+            *,
+            SUM(*) AS sum
           FROM
-            Posts
-          LIMIT
-            30
-        )
-      WHERE
-        a > b
-                """.trimIndent()
+            (
+              SELECT
+                *
+              FROM
+                Posts
+              LIMIT
+                30
+            )
+          WHERE
+            a > b
+          """
+            .trimIndent()
         )
     }
 
@@ -187,11 +206,12 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      INSERT INTO
-        Customers (ID, MoneyBalance, Address, City)
-      VALUES
-        (12, -123.4, 'Skagen 2111', 'Stv');
-                """.trimIndent()
+          INSERT INTO
+            Customers (ID, MoneyBalance, Address, City)
+          VALUES
+            (12, -123.4, 'Skagen 2111', 'Stv');
+          """
+            .trimIndent()
         )
     }
 
@@ -201,31 +221,35 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      WITH TestIds AS (
-        VALUES
-          (4),
-          (5),
-          (6),
-          (7),
-          (9),
-          (10),
-          (11)
-      )
-      SELECT
-        *
-      FROM
-        TestIds;
-                """.trimIndent()
+          WITH TestIds AS (
+            VALUES
+              (4),
+              (5),
+              (6),
+              (7),
+              (9),
+              (10),
+              (11)
+          )
+          SELECT
+            *
+          FROM
+            TestIds;
+          """
+            .trimIndent()
         )
     }
 
     it("keeps short parenthesized list with nested parenthesis on single line") {
       val result = format("SELECT (a + b * (c - NOW()));")
       expect(result)
-        .toBe("""
-      SELECT
-        (a + b * (c - NOW()));
-                """.trimIndent())
+        .toBe(
+          """
+          SELECT
+            (a + b * (c - NOW()));
+          """
+            .trimIndent()
+        )
     }
 
     it("breaks long parenthesized lists to multiple lines") {
@@ -240,29 +264,30 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      INSERT INTO
-        some_table (
-          id_product,
-          id_shop,
-          id_currency,
-          id_country,
-          id_registration
-        ) (
-          SELECT
-            IF(
-              dq.id_discounter_shopping = 2,
-              dq.value,
-              dq.value / 100
-            ),
-            IF (
-              dq.id_discounter_shopping = 2,
-              'amount',
-              'percentage'
-            )
-          FROM
-            foo
-        );
-                """.trimIndent()
+          INSERT INTO
+            some_table (
+              id_product,
+              id_shop,
+              id_currency,
+              id_country,
+              id_registration
+            ) (
+              SELECT
+                IF(
+                  dq.id_discounter_shopping = 2,
+                  dq.value,
+                  dq.value / 100
+                ),
+                IF (
+                  dq.id_discounter_shopping = 2,
+                  'amount',
+                  'percentage'
+                )
+              FROM
+                foo
+            );
+          """
+            .trimIndent()
         )
     }
 
@@ -274,14 +299,15 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      UPDATE
-        Customers
-      SET
-        ContactName = 'Alfred Schmidt',
-        City = 'Hamburg'
-      WHERE
-        CustomerName = 'Alfreds Futterkiste';
-                """.trimIndent()
+          UPDATE
+            Customers
+          SET
+            ContactName = 'Alfred Schmidt',
+            City = 'Hamburg'
+          WHERE
+            CustomerName = 'Alfreds Futterkiste';
+          """
+            .trimIndent()
         )
     }
 
@@ -290,12 +316,13 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      DELETE FROM
-        Customers
-      WHERE
-        CustomerName = 'Alfred'
-        AND Phone = 5002132;
-                """.trimIndent()
+          DELETE FROM
+            Customers
+          WHERE
+            CustomerName = 'Alfred'
+            AND Phone = 5002132;
+          """
+            .trimIndent()
         )
     }
 
@@ -306,10 +333,14 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
 
     it("formats incomplete query") {
       val result = format("SELECT count(")
-      expect(result).toBe("""
-      SELECT
-        count(
-                """.trimIndent())
+      expect(result)
+        .toBe(
+          """
+          SELECT
+            count(
+          """
+            .trimIndent()
+        )
     }
 
     it("formats UPDATE query with AS part") {
@@ -320,18 +351,19 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      UPDATE
-        customers
-      SET
-        total_orders = order_summary.total
-      FROM
-        (
-          SELECT
-            *
+          UPDATE
+            customers
+          SET
+            total_orders = order_summary.total
           FROM
-            bank
-        ) AS order_summary
-                """.trimIndent()
+            (
+              SELECT
+                *
+              FROM
+                bank
+            ) AS order_summary
+          """
+            .trimIndent()
         )
     }
 
@@ -340,14 +372,15 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        *
-      FROM
-        foo
-        LEFT JOIN bar
-      ORDER BY
-        blah
-                """.trimIndent()
+          SELECT
+            *
+          FROM
+            foo
+            LEFT JOIN bar
+          ORDER BY
+            blah
+          """
+            .trimIndent()
         )
     }
 
@@ -356,12 +389,13 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      (
-        (
-          foo = '0123456789-0123456789-0123456789-0123456789'
-        )
-      )
-                """.trimIndent()
+          (
+            (
+              foo = '0123456789-0123456789-0123456789-0123456789'
+            )
+          )
+          """
+            .trimIndent()
         )
     }
 
@@ -400,17 +434,18 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        count(*),
-        Column1
-      FROM
-        Table1;
-      SELECT
-        count(*),
-        Column1
-      FROM
-        Table2;
-                """.trimIndent()
+          SELECT
+            count(*),
+            Column1
+          FROM
+            Table1;
+          SELECT
+            count(*),
+            Column1
+          FROM
+            Table2;
+          """
+            .trimIndent()
         )
     }
 
@@ -419,12 +454,13 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        结合使用,
-        тест
-      FROM
-        table;
-                """.trimIndent()
+          SELECT
+            结合使用,
+            тест
+          FROM
+            table;
+          """
+            .trimIndent()
         )
     }
 
@@ -439,16 +475,17 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        *
-      FROM
-        test;
-      CREATE TABLE TEST(
-        id NUMBER NOT NULL,
-        col1 VARCHAR2(20),
-        col2 VARCHAR2(20)
-      );
-                """.trimIndent()
+          SELECT
+            *
+          FROM
+            test;
+          CREATE TABLE TEST(
+            id NUMBER NOT NULL,
+            col1 VARCHAR2(20),
+            col2 VARCHAR2(20)
+          );
+          """
+            .trimIndent()
         )
     }
 
@@ -457,12 +494,13 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        1e-9 AS a,
-        1.5e-10 AS b,
-        3.5E12 AS c,
-        3.5e12 AS d;
-                """.trimIndent()
+          SELECT
+            1e-9 AS a,
+            1.5e-10 AS b,
+            3.5E12 AS c,
+            3.5e12 AS d;
+          """
+            .trimIndent()
         )
     }
 
@@ -472,33 +510,40 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        a -- c
-        ,
-        b
-      FROM
-        t
-                """.trimIndent()
+          SELECT
+            a -- c
+            ,
+            b
+          FROM
+            t
+          """
+            .trimIndent()
         )
     }
 
     it("keeps a token that starts a line after a keyword indented") {
       expect(format("SELECT .5 FROM t"))
-        .toBe("""
-      SELECT
-        .5
-      FROM
-        t
-                """.trimIndent())
+        .toBe(
+          """
+          SELECT
+            .5
+          FROM
+            t
+          """
+            .trimIndent()
+        )
     }
 
     it("keeps a statement separator after a line comment indented") {
       expect(format("SELECT 1 -- c\n;"))
-        .toBe("""
-      SELECT
-        1 -- c
-        ;
-                """.trimIndent())
+        .toBe(
+          """
+          SELECT
+            1 -- c
+            ;
+          """
+            .trimIndent()
+        )
     }
 
     it("breaks short parentheses that hold a line comment") {
@@ -507,38 +552,42 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
       expect(result)
         .toBe(
           """
-      SELECT
-        (
-          a -- c
-          ,
-          b
-        )
-      FROM
-        t
-                """.trimIndent()
+          SELECT
+            (
+              a -- c
+              ,
+              b
+            )
+          FROM
+            t
+          """
+            .trimIndent()
         )
     }
 
     it("does not split UNION ALL in half") {
       val result =
-        format("""
+        format(
+          """
       SELECT * FROM tbl1
       UNION ALL
       SELECT * FROM tbl2;
-    """)
+    """
+        )
       expect(result)
         .toBe(
           """
-      SELECT
-        *
-      FROM
-        tbl1
-      UNION ALL
-      SELECT
-        *
-      FROM
-        tbl2;
-                """.trimIndent()
+          SELECT
+            *
+          FROM
+            tbl1
+          UNION ALL
+          SELECT
+            *
+          FROM
+            tbl2;
+          """
+            .trimIndent()
         )
     }
   }

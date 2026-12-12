@@ -70,19 +70,25 @@ fun Suite.supportsStrings(formatter: SqlFormatter.Formatter, stringTypes: List<S
       it("supports Oracle quotation operator") {
         expect(format("Q'[I'm boy]',Q'{I'm boy}',Q'<I'm boy>',Q'(I'm boy)',1"))
           .toBe(
-            """Q'[I'm boy]',
+            """
+            |Q'[I'm boy]',
             |Q'{I'm boy}',
             |Q'<I'm boy>',
             |Q'(I'm boy)',
-            |1""".trimMargin()
+            |1
+            """
+              .trimMargin()
           )
         expect(format("NQ'[I'm boy]',NQ'{I'm boy}',NQ'<I'm boy>',NQ'(I'm boy)',1"))
           .toBe(
-            """NQ'[I'm boy]',
+            """
+            |NQ'[I'm boy]',
             |NQ'{I'm boy}',
             |NQ'<I'm boy>',
             |NQ'(I'm boy)',
-            |1""".trimMargin()
+            |1
+            """
+              .trimMargin()
           )
       }
     }

@@ -17,6 +17,7 @@ public class DialectConfig {
   public final List<String> indexedPlaceholderTypes;
   public final List<String> namedPlaceholderTypes;
   public final List<String> operators;
+
   /**
    * Whether the SQL is embedded in MyBatis dynamic SQL, which adds XML tags ({@code <if>}, {@code
    * <where>}, {@code <foreach>}...), {@code #{}} and {@code ${}} placeholders, XML entities ({@code

@@ -148,14 +148,13 @@ public class SqlFormatter {
     }
 
     public Formatter extend(UnaryOperator<DialectConfig> operator) {
-      return new Formatter(
-          cfg ->
-              new AbstractFormatter(cfg) {
-                @Override
-                public DialectConfig dialectConfig() {
-                  return operator.apply(Formatter.this.underlying.apply(cfg).dialectConfig());
-                }
-              });
+      return new Formatter(cfg ->
+          new AbstractFormatter(cfg) {
+            @Override
+            public DialectConfig dialectConfig() {
+              return operator.apply(Formatter.this.underlying.apply(cfg).dialectConfig());
+            }
+          });
     }
 
     /**
