@@ -466,6 +466,59 @@ fun Suite.behavesLikeSqlFormatter(formatter: SqlFormatter.Formatter) {
         )
     }
 
+    it("keeps what follows a line comment indented") {
+      val result = format("SELECT a -- c\n, b FROM t")
+
+      expect(result)
+        .toBe(
+          """
+      SELECT
+        a -- c
+        ,
+        b
+      FROM
+        t
+                """.trimIndent()
+        )
+    }
+
+    it("keeps a token that starts a line after a keyword indented") {
+      expect(format("SELECT .5 FROM t"))
+        .toBe("""
+      SELECT
+        .5
+      FROM
+        t
+                """.trimIndent())
+    }
+
+    it("keeps a statement separator after a line comment indented") {
+      expect(format("SELECT 1 -- c\n;"))
+        .toBe("""
+      SELECT
+        1 -- c
+        ;
+                """.trimIndent())
+    }
+
+    it("breaks short parentheses that hold a line comment") {
+      val result = format("SELECT (a -- c\n, b) FROM t")
+
+      expect(result)
+        .toBe(
+          """
+      SELECT
+        (
+          a -- c
+          ,
+          b
+        )
+      FROM
+        t
+                """.trimIndent()
+        )
+    }
+
     it("does not split UNION ALL in half") {
       val result =
         format("""

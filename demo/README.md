@@ -23,7 +23,7 @@ path/to/graalvm/bin/native-image --shared -H:Name=sqlformatterdemo -cp src/main/
 
 ### setup javascript
 
-Note: Python 2.7 is requied by node-gyp.
+Note: Python 2.7 is required by node-gyp.
 
 ```bash
 cp sqlformatterdemo.so js/

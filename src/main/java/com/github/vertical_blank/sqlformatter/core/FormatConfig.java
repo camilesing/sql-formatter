@@ -23,7 +23,7 @@ public class FormatConfig {
       boolean uppercase,
       Integer linesBetweenQueries,
       boolean skipWhitespaceNearBlockParentheses) {
-    this.indent = indent;
+    this.indent = indent == null ? DEFAULT_INDENT : indent;
     this.maxColumnLength = maxColumnLength;
     this.params = params == null ? Params.EMPTY : params;
     this.uppercase = uppercase;

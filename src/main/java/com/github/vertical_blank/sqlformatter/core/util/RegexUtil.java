@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 public class RegexUtil {
 
   private static final String ESCAPE_REGEX =
-      Stream.of("^", "$", "\\", ".", "*", "+", "*", "?", "(", ")", "[", "]", "{", "}", "|")
+      Stream.of("^", "$", "\\", ".", "*", "+", "?", "(", ")", "[", "]", "{", "}", "|")
           .map(spChr -> "(\\" + spChr + ")")
           .collect(Collectors.joining("|"));
   public static final Pattern ESCAPE_REGEX_PATTERN = Pattern.compile(ESCAPE_REGEX);

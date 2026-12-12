@@ -52,8 +52,8 @@ FROM
 
 You can also pass `FormatConfig` object built by builder:
 
-```js
-SqlFormatter.format('SELECT * FROM tbl',
+```java
+SqlFormatter.format("SELECT * FROM tbl",
   FormatConfig.builder()
     .indent("    ") // Defaults to two spaces
     .uppercase(true) // Defaults to false (not safe to use when SQL dialect has case-sensitive identifiers)

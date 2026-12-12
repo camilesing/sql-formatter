@@ -452,6 +452,52 @@ object MyBatisFormatterTest :
             )
         }
 
+        it("keeps a short CDATA section inline when it holds an unpaired parenthesis") {
+          val result =
+            format("SELECT * FROM t WHERE x = 1 <![CDATA[ ) OR a > 0 ]]> AND d = 3 ORDER BY e")
+
+          expect(result)
+            .toBe(
+              """
+                SELECT
+                  *
+                FROM
+                  t
+                WHERE
+                  x = 1 <![CDATA[ ) OR a > 0 ]]>
+                  AND d = 3
+                ORDER BY
+                  e
+              """.trimIndent()
+            )
+        }
+
+        it("does not let an unpaired parenthesis inside a CDATA section change what follows") {
+          val result =
+            format(
+              "SELECT * FROM t WHERE x = 1 <![CDATA[ ) AND aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa > 0 ]]> AND f = 3 ORDER BY g"
+            )
+
+          expect(result)
+            .toBe(
+              """
+                SELECT
+                  *
+                FROM
+                  t
+                WHERE
+                  x = 1
+                  <![CDATA[
+                    )
+                    AND aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa > 0
+                  ]]>
+                  AND f = 3
+                ORDER BY
+                  g
+              """.trimIndent()
+            )
+        }
+
         it("keeps XML comments on a line of their own") {
           val result = format("SELECT a, <!-- name --> b FROM t")
 

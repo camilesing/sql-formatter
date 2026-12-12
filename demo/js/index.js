@@ -40,17 +40,23 @@ exports.handler = (req, res) => {
     res.send('error on isolate creation or attach')
     return;
   }
-  if (req.method !== 'POST') {
-    const hello = libJava.hello(ref.deref(p_graal_isolatethread_t))
-    res.header('Access-Control-Allow-Origin', "*");
-    res.header('Access-Control-Allow-Headers', "Origin, X-Requested-With, Content-Type, Accept");
-    res.send(`${hello} ${version}`);
-  } else {
-    const formatted = libJava.format_sql(ref.deref(p_graal_isolatethread_t), ref.allocCString(req.rawBody.toString()))
-    res.header('Access-Control-Allow-Origin', "*");
-    res.header('Access-Control-Allow-Headers', "Origin, X-Requested-With, Content-Type, Accept");
-    res.send(formatted);
-  }
 
-  libJava.graal_tear_down_isolate(ref.deref(p_graal_isolatethread_t));
+  // The isolate is a native resource, it has to be torn down even when the request fails
+  try {
+    if (req.method !== 'POST') {
+      const hello = libJava.hello(ref.deref(p_graal_isolatethread_t))
+      res.header('Access-Control-Allow-Origin', "*");
+      res.header('Access-Control-Allow-Headers', "Origin, X-Requested-With, Content-Type, Accept");
+      res.send(`${hello} ${version}`);
+    } else if (req.rawBody === undefined || req.rawBody === null) {
+      res.status(400).send('a request body with the SQL to format is required')
+    } else {
+      const formatted = libJava.format_sql(ref.deref(p_graal_isolatethread_t), ref.allocCString(req.rawBody.toString()))
+      res.header('Access-Control-Allow-Origin', "*");
+      res.header('Access-Control-Allow-Headers', "Origin, X-Requested-With, Content-Type, Accept");
+      res.send(formatted);
+    }
+  } finally {
+    libJava.graal_tear_down_isolate(ref.deref(p_graal_isolatethread_t));
+  }
 };

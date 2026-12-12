@@ -23,7 +23,7 @@
   <scm>
     <connection>scm:git@github.com:camilesing/sql-formatter.git</connection>
     <developerConnection>scm:git@github.com:camilesing/sql-formatter.git</developerConnection>
-    <url>scm:git@github.com:camilesing/sql-formatter.git</url>
+    <url>https://github.com/camilesing/sql-formatter</url>
   </scm>
 
   <properties>
@@ -250,7 +250,7 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.6</version>
+        <version>0.8.16</version>
         <executions>
           <execution>
             <goals>
@@ -284,7 +284,7 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.6</version>
+        <version>0.8.16</version>
         <reportSets>
           <reportSet>
             <reports>

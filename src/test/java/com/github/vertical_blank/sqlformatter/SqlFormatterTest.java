@@ -2,9 +2,14 @@ package com.github.vertical_blank.sqlformatter;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.github.vertical_blank.sqlformatter.core.AbstractFormatter;
+import com.github.vertical_blank.sqlformatter.core.DialectConfig;
+import com.github.vertical_blank.sqlformatter.core.FormatConfig;
 import com.github.vertical_blank.sqlformatter.languages.Dialect;
+import com.github.vertical_blank.sqlformatter.languages.MySqlFormatter;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -110,5 +115,40 @@ public class SqlFormatterTest {
     assertEquals(
         format,
         "SELECT\n" + "  aggregate(array(1, 2, 3), 0, (acc, x) -> acc + x, acc -> acc * 10);");
+  }
+
+  @Test
+  public void withReusedFormatterInstance() {
+    AbstractFormatter reused =
+        new AbstractFormatter(FormatConfig.builder().build()) {
+          @Override
+          public DialectConfig dialectConfig() {
+            return new MySqlFormatter(FormatConfig.builder().build()).dialectConfig().withMybatis();
+          }
+        };
+
+    // An unclosed parenthesis and an unterminated CDATA section must not leak into later queries
+    reused.format("SELECT a <![CDATA[ (b");
+    reused.format("SELECT (c");
+
+    assertEquals(
+        SqlFormatter.of("mybatis:mysql").format("SELECT (c, d"), reused.format("SELECT (c, d"));
+  }
+
+  @Test
+  public void withNullIndent() {
+    assertEquals(
+        SqlFormatter.format("SELECT a, b FROM t", "  "),
+        SqlFormatter.format("SELECT a, b FROM t", (String) null));
+  }
+
+  @Test
+  public void withNullParams() {
+    assertEquals(
+        SqlFormatter.format("SELECT a, ? FROM t"),
+        SqlFormatter.format("SELECT a, ? FROM t", (List<?>) null));
+    assertEquals(
+        SqlFormatter.format("SELECT a, ? FROM t"),
+        SqlFormatter.format("SELECT a, ? FROM t", (Map<String, ?>) null));
   }
 }

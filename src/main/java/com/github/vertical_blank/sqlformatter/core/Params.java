@@ -20,14 +20,14 @@ public interface Params {
    * @param params query param
    */
   public static Params of(Map<String, ?> params) {
-    return new NamedParams(params);
+    return params == null ? EMPTY : new NamedParams(params);
   }
 
   /**
    * @param params query param
    */
   public static Params of(List<?> params) {
-    return new IndexedParams(params);
+    return params == null ? EMPTY : new IndexedParams(params);
   }
 
   /**

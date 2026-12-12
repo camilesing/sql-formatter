@@ -27,8 +27,17 @@ public class StringLiteral {
                 .collect(Collectors.toMap(Preset::getKey, Preset::getRegex)));
   }
 
+  /**
+   * The pattern of the string type with the given key, like {@link #DOUBLE_QUOTE}.
+   *
+   * @throws IllegalArgumentException When there is no such string type
+   */
   public static String get(String key) {
-    return literals.get(key);
+    String regex = literals.get(key);
+    if (regex == null) {
+      throw new IllegalArgumentException("Unknown string type: " + key);
+    }
+    return regex;
   }
 
   private enum Preset {

@@ -8,11 +8,11 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Tokenizer {
-  // private final Pattern WHITESPACE_PATTERN;
   private final Pattern NUMBER_PATTERN;
   private final Pattern OPERATOR_PATTERN;
 
@@ -99,41 +99,45 @@ public class Tokenizer {
    *     placeholders, XML entities and CDATA sections
    */
   public Tokenizer(DialectConfig cfg) {
-    // this.WHITESPACE_PATTERN = Pattern.compile("^(\\s+)");
     this.NUMBER_PATTERN =
-        Pattern.compile(
+        compile(
             "^((-\\s*)?[0-9]+(\\.[0-9]+)?([eE]-?[0-9]+(\\.[0-9]+)?)?|0x[0-9a-fA-F]+|0b[01]+)\\b");
     this.OPERATOR_PATTERN =
-        Pattern.compile(
+        compile(
             RegexUtil.createOperatorRegex(
                 new JSLikeList<>(Arrays.asList("<>", "<=", ">=")).with(cfg.operators)));
 
-    //        this.BLOCK_COMMENT_REGEX = /^(\/\*[^]*?(?:\*\/|$))/;
-    this.BLOCK_COMMENT_PATTERN = Pattern.compile("^(/\\*(?s).*?(?:\\*/|$))");
+    this.BLOCK_COMMENT_PATTERN = compile("^(/\\*(?s).*?(?:\\*/|$))");
+    // A kind of token without any type, like line comments, is not recognized at all
     this.LINE_COMMENT_PATTERN =
-        Pattern.compile(RegexUtil.createLineCommentRegex(new JSLikeList<>(cfg.lineCommentTypes)));
+        cfg.lineCommentTypes.isEmpty()
+            ? null
+            : compile(RegexUtil.createLineCommentRegex(new JSLikeList<>(cfg.lineCommentTypes)));
 
     this.RESERVED_TOP_LEVEL_PATTERN =
-        Pattern.compile(
-            RegexUtil.createReservedWordRegex(new JSLikeList<>(cfg.reservedTopLevelWords)));
+        compile(RegexUtil.createReservedWordRegex(new JSLikeList<>(cfg.reservedTopLevelWords)));
     this.RESERVED_TOP_LEVEL_NO_INDENT_PATTERN =
-        Pattern.compile(
+        compile(
             RegexUtil.createReservedWordRegex(new JSLikeList<>(cfg.reservedTopLevelWordsNoIndent)));
     this.RESERVED_NEWLINE_PATTERN =
-        Pattern.compile(
-            RegexUtil.createReservedWordRegex(new JSLikeList<>(cfg.reservedNewlineWords)));
+        compile(RegexUtil.createReservedWordRegex(new JSLikeList<>(cfg.reservedNewlineWords)));
     this.RESERVED_PLAIN_PATTERN =
-        Pattern.compile(RegexUtil.createReservedWordRegex(new JSLikeList<>(cfg.reservedWords)));
+        compile(RegexUtil.createReservedWordRegex(new JSLikeList<>(cfg.reservedWords)));
 
-    this.WORD_PATTERN =
-        Pattern.compile(RegexUtil.createWordRegex(new JSLikeList<>(cfg.specialWordChars)));
+    this.WORD_PATTERN = compile(RegexUtil.createWordRegex(new JSLikeList<>(cfg.specialWordChars)));
     this.STRING_PATTERN =
-        Pattern.compile(RegexUtil.createStringRegex(new JSLikeList<>(cfg.stringTypes)));
+        cfg.stringTypes.isEmpty()
+            ? null
+            : compile(RegexUtil.createStringRegex(new JSLikeList<>(cfg.stringTypes)));
 
     this.OPEN_PAREN_PATTERN =
-        Pattern.compile(RegexUtil.createParenRegex(new JSLikeList<>(cfg.openParens)));
+        cfg.openParens.isEmpty()
+            ? null
+            : compile(RegexUtil.createParenRegex(new JSLikeList<>(cfg.openParens)));
     this.CLOSE_PAREN_PATTERN =
-        Pattern.compile(RegexUtil.createParenRegex(new JSLikeList<>(cfg.closeParens)));
+        cfg.closeParens.isEmpty()
+            ? null
+            : compile(RegexUtil.createParenRegex(new JSLikeList<>(cfg.closeParens)));
 
     this.INDEXED_PLACEHOLDER_PATTERN =
         RegexUtil.createPlaceholderRegexPattern(
@@ -142,27 +146,28 @@ public class Tokenizer {
         RegexUtil.createPlaceholderRegexPattern(
             new JSLikeList<>(cfg.namedPlaceholderTypes), "[a-zA-Z0-9._$]+");
     this.STRING_NAMED_PLACEHOLDER_PATTERN =
-        RegexUtil.createPlaceholderRegexPattern(
-            new JSLikeList<>(cfg.namedPlaceholderTypes),
-            RegexUtil.createStringPattern(new JSLikeList<>(cfg.stringTypes)));
+        cfg.stringTypes.isEmpty()
+            ? null
+            : RegexUtil.createPlaceholderRegexPattern(
+                new JSLikeList<>(cfg.namedPlaceholderTypes),
+                RegexUtil.createStringPattern(new JSLikeList<>(cfg.stringTypes)));
 
     if (cfg.mybatis) {
-      // #{...} and ${...} placeholders
-      this.MYBATIS_PLACEHOLDER_PATTERN = Pattern.compile("^([#$]\\{[^}]*\\})");
+      // #{} and ${} placeholders
+      this.MYBATIS_PLACEHOLDER_PATTERN = compile("^([#$]\\{[^}]*\\})");
       // <if test="...">, </if>, <include refid="..."/> ... Attributes must have quoted values
       // (as XML requires) and those values may contain '>'
       this.TAG_PATTERN =
-          Pattern.compile(
-              "^<(/?)([A-Za-z_][\\w.:-]*)((?:\\s+[A-Za-z_][\\w.:-]*\\s*=\\s*(?:\"[^\"]*\"|'[^']*'))*)\\s*(/?)>");
-      this.CDATA_OPEN_PATTERN = Pattern.compile("^(<!\\[CDATA\\[)");
-      this.CDATA_CLOSE_PATTERN = Pattern.compile("^(\\]\\]>)");
+          compile(
+              "^<(/?)([A-Za-z_][\\w.:-]*)((?:\\s+[A-Za-z_][\\w.:-]*\\s*=\\s*(?:\\\"[^\\\"]*\\\"|'[^']*'))*)\\s*(/?)>");
+      this.CDATA_OPEN_PATTERN = compile("^(<!\\[CDATA\\[)");
+      this.CDATA_CLOSE_PATTERN = compile("^(\\]\\]>)");
       // <!-- ... -->
-      this.MARKUP_COMMENT_PATTERN = Pattern.compile("^(<!--(?s).*?(?:-->|$))");
+      this.MARKUP_COMMENT_PATTERN = compile("^(<!--(?s).*?(?:-->|$))");
       // <!DOCTYPE ...> and <?xml ...?>
-      this.MARKUP_DECL_PATTERN = Pattern.compile("^(<!DOCTYPE[^>]*>|<\\?(?s).*?\\?>)");
+      this.MARKUP_DECL_PATTERN = compile("^(<!DOCTYPE[^>]*>|<\\?(?s).*?\\?>)");
       // &lt; &gt; &amp; &quot; &apos; &#60; &#x3C; (optionally followed by '='), e.g. &lt;=
-      this.ENTITY_PATTERN =
-          Pattern.compile("^((?:&(?:lt|gt|amp|quot|apos|#x[0-9a-fA-F]+|#[0-9]+);=?)+)");
+      this.ENTITY_PATTERN = compile("^((?:&(?:lt|gt|amp|quot|apos|#x[0-9a-fA-F]+|#[0-9]+);=?)+)");
     } else {
       this.MYBATIS_PLACEHOLDER_PATTERN = null;
       this.TAG_PATTERN = null;
@@ -175,6 +180,19 @@ public class Tokenizer {
   }
 
   /**
+   * Compiles a pattern matching a token. Tokens are matched at the start of the remaining input and
+   * the input is advanced by the length of the match, so a pattern able to match the empty string
+   * would make {@link #tokenize(String)} loop forever.
+   */
+  private static Pattern compile(String regex) {
+    Pattern pattern = Pattern.compile(regex);
+    if (pattern.matcher("").find()) {
+      throw new IllegalArgumentException("Token pattern matches the empty string: " + regex);
+    }
+    return pattern;
+  }
+
+  /**
    * Takes a SQL string and breaks it into tokens. Each token is an object with type and value.
    *
    * @param input input The SQL string
@@ -184,44 +202,32 @@ public class Tokenizer {
     List<Token> tokens = new ArrayList<>();
     Token token = null;
     this.inCdata = false;
+    int length = input.length();
 
     // Keep processing the string until it is empty
-    while (!input.isEmpty()) {
+    int position = 0;
+    while (position < length) {
       // grab any preceding whitespace
-      String[] findBeforeWhitespace = findBeforeWhitespace(input);
-      String whitespaceBefore = findBeforeWhitespace[0];
-      input = findBeforeWhitespace[1];
-
-      if (!input.isEmpty()) {
-        // Get the next token and the token type
-        token = this.getNextToken(input, token);
-        // Advance the string
-        input = input.substring(token.value.length());
-
-        tokens.add(token.withWhitespaceBefore(whitespaceBefore));
+      int tokenStart = position;
+      while (tokenStart < length && Character.isWhitespace(input.charAt(tokenStart))) {
+        tokenStart++;
       }
+      if (tokenStart == length) {
+        break;
+      }
+      String whitespaceBefore = input.substring(position, tokenStart);
+
+      // Get the next token and the token type
+      token = this.getNextToken(new Suffix(input, tokenStart), token);
+      // Advance the position
+      position = tokenStart + token.value.length();
+
+      tokens.add(token.withWhitespaceBefore(whitespaceBefore));
     }
     return new JSLikeList<>(tokens);
   }
 
-  private String[] findBeforeWhitespace(String input) {
-    int index = 0;
-    char[] chars = input.toCharArray();
-    int beforeLength = chars.length;
-    while (index != beforeLength && Character.isWhitespace(chars[index])) {
-      index++;
-    }
-    return new String[] {
-      new String(chars, 0, index), new String(chars, index, beforeLength - index)
-    };
-  }
-
-  // private String getWhitespace(String input) {
-  //   String firstMatch = getFirstMatch(input, this.WHITESPACE_PATTERN);
-  //   return firstMatch != null ? firstMatch : "";
-  // }
-
-  private Token getNextToken(String input, Token previousToken) {
+  private Token getNextToken(CharSequence input, Token previousToken) {
     return Util.firstNotnull(
         // Must precede comments: in MySQL "#" starts a line comment, but a #{} placeholder is not
         () -> this.getMybatisPlaceholderToken(input),
@@ -239,44 +245,44 @@ public class Tokenizer {
         () -> this.getOperatorToken(input));
   }
 
-  private Token getCommentToken(String input) {
+  private Token getCommentToken(CharSequence input) {
     return Util.firstNotnull(
         () -> this.getLineCommentToken(input), () -> this.getBlockCommentToken(input));
   }
 
-  private Token getLineCommentToken(String input) {
+  private Token getLineCommentToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.LINE_COMMENT, this.LINE_COMMENT_PATTERN);
   }
 
-  private Token getBlockCommentToken(String input) {
+  private Token getBlockCommentToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.BLOCK_COMMENT, this.BLOCK_COMMENT_PATTERN);
   }
 
-  private Token getStringToken(String input) {
+  private Token getStringToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.STRING, this.STRING_PATTERN);
   }
 
-  private Token getOpenParenToken(String input) {
+  private Token getOpenParenToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.OPEN_PAREN, this.OPEN_PAREN_PATTERN);
   }
 
-  private Token getCloseParenToken(String input) {
+  private Token getCloseParenToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.CLOSE_PAREN, this.CLOSE_PAREN_PATTERN);
   }
 
-  private Token getPlaceholderToken(String input) {
+  private Token getPlaceholderToken(CharSequence input) {
     return Util.firstNotnull(
         () -> this.getIdentNamedPlaceholderToken(input),
         () -> this.getStringNamedPlaceholderToken(input),
         () -> this.getIndexedPlaceholderToken(input));
   }
 
-  private Token getIdentNamedPlaceholderToken(String input) {
+  private Token getIdentNamedPlaceholderToken(CharSequence input) {
     return this.getPlaceholderTokenWithKey(
         input, this.IDENT_NAMED_PLACEHOLDER_PATTERN, v -> v.substring(1));
   }
 
-  private Token getStringNamedPlaceholderToken(String input) {
+  private Token getStringNamedPlaceholderToken(CharSequence input) {
     return this.getPlaceholderTokenWithKey(
         input,
         this.STRING_NAMED_PLACEHOLDER_PATTERN,
@@ -285,14 +291,14 @@ public class Tokenizer {
                 v.substring(2, v.length() - 1), v.substring(v.length() - 1)));
   }
 
-  private Token getIndexedPlaceholderToken(String input) {
+  private Token getIndexedPlaceholderToken(CharSequence input) {
     return this.getPlaceholderTokenWithKey(
         input, this.INDEXED_PLACEHOLDER_PATTERN, v -> v.substring(1));
   }
 
   // MyBatis placeholders, the key being the property name:
   // "#{user.name, jdbcType=VARCHAR}" has key "user.name"
-  private Token getMybatisPlaceholderToken(String input) {
+  private Token getMybatisPlaceholderToken(CharSequence input) {
     if (this.MYBATIS_PLACEHOLDER_PATTERN == null) {
       return null;
     }
@@ -306,7 +312,7 @@ public class Tokenizer {
         });
   }
 
-  private Token getTagToken(String input) {
+  private Token getTagToken(CharSequence input) {
     if (this.TAG_PATTERN == null || this.inCdata) {
       return null;
     }
@@ -325,7 +331,7 @@ public class Tokenizer {
     return new Token(type, matcher.group(0));
   }
 
-  private Token getMarkupToken(String input) {
+  private Token getMarkupToken(CharSequence input) {
     if (this.CDATA_OPEN_PATTERN == null) {
       return null;
     }
@@ -339,7 +345,7 @@ public class Tokenizer {
         () -> this.getMarkupDeclToken(input));
   }
 
-  private Token getCdataOpenToken(String input) {
+  private Token getCdataOpenToken(CharSequence input) {
     Token token = this.getTokenOnFirstMatch(input, TokenTypes.CDATA_OPEN, this.CDATA_OPEN_PATTERN);
     if (token != null) {
       this.inCdata = true;
@@ -347,7 +353,7 @@ public class Tokenizer {
     return token;
   }
 
-  private Token getCdataCloseToken(String input) {
+  private Token getCdataCloseToken(CharSequence input) {
     Token token =
         this.getTokenOnFirstMatch(input, TokenTypes.CDATA_CLOSE, this.CDATA_CLOSE_PATTERN);
     if (token != null) {
@@ -356,16 +362,16 @@ public class Tokenizer {
     return token;
   }
 
-  private Token getMarkupCommentToken(String input) {
+  private Token getMarkupCommentToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.MARKUP_COMMENT, this.MARKUP_COMMENT_PATTERN);
   }
 
-  private Token getMarkupDeclToken(String input) {
+  private Token getMarkupDeclToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.MARKUP_DECL, this.MARKUP_DECL_PATTERN);
   }
 
   private Token getPlaceholderTokenWithKey(
-      String input, Pattern regex, java.util.function.Function<String, String> parseKey) {
+      CharSequence input, Pattern regex, Function<String, String> parseKey) {
     Token token = this.getTokenOnFirstMatch(input, TokenTypes.PLACEHOLDER, regex);
     if (token != null) {
       return token.withKey(parseKey.apply(token.value));
@@ -378,26 +384,26 @@ public class Tokenizer {
   }
 
   // Decimal, binary, or hex numbers
-  private Token getNumberToken(String input) {
+  private Token getNumberToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.NUMBER, this.NUMBER_PATTERN);
   }
 
   // Punctuation and symbols
-  private Token getOperatorToken(String input) {
+  private Token getOperatorToken(CharSequence input) {
     return Util.firstNotnull(
         () -> this.getEntityToken(input),
         () -> this.getTokenOnFirstMatch(input, TokenTypes.OPERATOR, this.OPERATOR_PATTERN));
   }
 
   // XML entities standing for operators, like "&lt;" for "<"
-  private Token getEntityToken(String input) {
+  private Token getEntityToken(CharSequence input) {
     if (this.ENTITY_PATTERN == null) {
       return null;
     }
     return this.getTokenOnFirstMatch(input, TokenTypes.OPERATOR, this.ENTITY_PATTERN);
   }
 
-  private Token getReservedWordToken(String input, Token previousToken) {
+  private Token getReservedWordToken(CharSequence input, Token previousToken) {
     // A reserved word cannot be preceded by a "."
     // this makes it so in "mytable.from", "from" is not considered a reserved word
     if (previousToken != null && previousToken.value != null && previousToken.value.equals(".")) {
@@ -410,30 +416,30 @@ public class Tokenizer {
         () -> this.getPlainReservedToken(input));
   }
 
-  private Token getToplevelReservedToken(String input) {
+  private Token getToplevelReservedToken(CharSequence input) {
     return this.getTokenOnFirstMatch(
         input, TokenTypes.RESERVED_TOP_LEVEL, this.RESERVED_TOP_LEVEL_PATTERN);
   }
 
-  private Token getNewlineReservedToken(String input) {
+  private Token getNewlineReservedToken(CharSequence input) {
     return this.getTokenOnFirstMatch(
         input, TokenTypes.RESERVED_NEWLINE, this.RESERVED_NEWLINE_PATTERN);
   }
 
-  private Token getTopLevelReservedTokenNoIndent(String input) {
+  private Token getTopLevelReservedTokenNoIndent(CharSequence input) {
     return this.getTokenOnFirstMatch(
         input, TokenTypes.RESERVED_TOP_LEVEL_NO_INDENT, this.RESERVED_TOP_LEVEL_NO_INDENT_PATTERN);
   }
 
-  private Token getPlainReservedToken(String input) {
+  private Token getPlainReservedToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.RESERVED, this.RESERVED_PLAIN_PATTERN);
   }
 
-  private Token getWordToken(String input) {
+  private Token getWordToken(CharSequence input) {
     return this.getTokenOnFirstMatch(input, TokenTypes.WORD, this.WORD_PATTERN);
   }
 
-  private static String getFirstMatch(String input, Pattern regex) {
+  private static String getFirstMatch(CharSequence input, Pattern regex) {
     if (regex == null) {
       return null;
     }
@@ -446,13 +452,47 @@ public class Tokenizer {
     }
   }
 
-  private Token getTokenOnFirstMatch(String input, TokenTypes type, Pattern regex) {
+  private Token getTokenOnFirstMatch(CharSequence input, TokenTypes type, Pattern regex) {
     String firstMatch = getFirstMatch(input, regex);
 
     if (firstMatch != null) {
       return new Token(type, firstMatch);
     } else {
       return null;
+    }
+  }
+
+  /**
+   * The part of a string from some index on, as passed to the token patterns. It is a view instead
+   * of a copy, so that tokenizing does not copy the remaining input again for every token.
+   */
+  private static final class Suffix implements CharSequence {
+    private final String string;
+    private final int from;
+
+    Suffix(String string, int from) {
+      this.string = string;
+      this.from = from;
+    }
+
+    @Override
+    public int length() {
+      return this.string.length() - this.from;
+    }
+
+    @Override
+    public char charAt(int index) {
+      return this.string.charAt(this.from + index);
+    }
+
+    @Override
+    public CharSequence subSequence(int start, int end) {
+      return this.string.substring(this.from + start, this.from + end);
+    }
+
+    @Override
+    public String toString() {
+      return this.string.substring(this.from);
     }
   }
 }

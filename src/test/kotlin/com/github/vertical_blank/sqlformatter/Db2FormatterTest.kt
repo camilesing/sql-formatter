@@ -3,6 +3,7 @@ package com.github.vertical_blank.sqlformatter
 import com.github.vertical_blank.sqlformatter.features.supportsAlterTable
 import com.github.vertical_blank.sqlformatter.features.supportsBetween
 import com.github.vertical_blank.sqlformatter.features.supportsCreateTable
+import com.github.vertical_blank.sqlformatter.features.supportsOperators
 import com.github.vertical_blank.sqlformatter.features.supportsSchema
 import com.github.vertical_blank.sqlformatter.features.supportsStrings
 import com.github.vertical_blank.sqlformatter.languages.Dialect
@@ -25,6 +26,7 @@ object Db2FormatterTest :
         )
         supportsBetween(formatter)
         supportsSchema(formatter)
+        supportsOperators(formatter, listOf("**", "!=", "!<", "!>", "||"))
 
         it("formats FETCH FIRST like LIMIT") {
           expect(format("SELECT col1 FROM tbl ORDER BY col2 DESC FETCH FIRST 20 ROWS ONLY;"))

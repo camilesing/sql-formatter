@@ -13,8 +13,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class SqlFormatter {
+  private SqlFormatter() {}
+
   /**
-   * FormatConfig whitespaces in a query to make it easier to read.
+   * Formats whitespaces in a query to make it easier to read.
    *
    * @param query sql
    * @param cfg FormatConfig

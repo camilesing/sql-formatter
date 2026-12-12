@@ -97,9 +97,7 @@ object SparkSqlFormatterTest :
             )
         }
 
-        // eslint-disable-next-line no-template-curly-in-string
         it("does not add spaces around \${value} params") {
-          // eslint-disable-next-line no-template-curly-in-string
           val result = format("SELECT \${var_name};")
           expect(result)
             .toBe(
@@ -110,9 +108,7 @@ object SparkSqlFormatterTest :
             )
         }
 
-        // eslint-disable-next-line no-template-curly-in-string
         it("replaces \$variables and \${variables} with param values") {
-          // eslint-disable-next-line no-template-curly-in-string
           val result =
             format(
               "SELECT \$var1, \${var2};",

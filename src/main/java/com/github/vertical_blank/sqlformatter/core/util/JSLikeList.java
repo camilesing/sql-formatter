@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 public class JSLikeList<T> implements Iterable<T> {
 
-  private List<T> tList;
+  private final List<T> tList;
 
   public JSLikeList(List<T> tList) {
     this.tList = tList == null ? Collections.emptyList() : new ArrayList<>(tList);
@@ -44,7 +44,7 @@ public class JSLikeList<T> implements Iterable<T> {
   }
 
   public boolean isEmpty() {
-    return this.tList == null || this.tList.isEmpty();
+    return this.tList.isEmpty();
   }
 
   public T get(int index) {

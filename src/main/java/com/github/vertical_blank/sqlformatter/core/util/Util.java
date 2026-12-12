@@ -18,14 +18,23 @@ public class Util {
     }
   }
 
+  /** Removes the spaces and tabs at the end of the given string. */
   public static String trimSpacesEnd(String s) {
     int endIndex = s.length();
-    char[] chars = s.toCharArray();
-    while (endIndex > 0 && (chars[endIndex - 1] == ' ' || chars[endIndex - 1] == '\t')) {
+    while (endIndex > 0 && (s.charAt(endIndex - 1) == ' ' || s.charAt(endIndex - 1) == '\t')) {
       endIndex--;
     }
-    return new String(chars, 0, endIndex);
-    // return s.replaceAll("[ \t]+$", "");
+    return s.substring(0, endIndex);
+  }
+
+  /** Removes the spaces and tabs at the end of the given sequence, in place. */
+  public static StringBuilder trimSpacesEnd(StringBuilder s) {
+    int endIndex = s.length();
+    while (endIndex > 0 && (s.charAt(endIndex - 1) == ' ' || s.charAt(endIndex - 1) == '\t')) {
+      endIndex--;
+    }
+    s.setLength(endIndex);
+    return s;
   }
 
   @SafeVarargs

@@ -1,6 +1,8 @@
 package com.github.vertical_blank.sqlformatter.core;
 
 import com.github.vertical_blank.sqlformatter.core.util.JSLikeList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 /**
  * Bookkeeper for inline blocks.
@@ -14,12 +16,12 @@ import com.github.vertical_blank.sqlformatter.core.util.JSLikeList;
  */
 class InlineBlock {
 
-  private int level;
+  // The opening token of each nested inline block, outermost last
+  private final Deque<TokenTypes> openings = new ArrayDeque<>();
   private final int maxColumnLength;
 
   InlineBlock(int maxColumnLength) {
     this.maxColumnLength = maxColumnLength;
-    this.level = 0;
   }
 
   /**
@@ -30,18 +32,40 @@ class InlineBlock {
    * @param index Current token position
    */
   void beginIfPossible(JSLikeList<Token> tokens, int index) {
-    if (this.level == 0 && this.isInlineBlock(tokens, index)) {
-      this.level = 1;
-    } else if (this.level > 0) {
-      this.level++;
+    TokenTypes opening = tokens.get(index).type;
+    if (this.openings.isEmpty()) {
+      if (this.isInlineBlock(tokens, index)) {
+        this.openings.push(opening);
+      }
     } else {
-      this.level = 0;
+      this.openings.push(opening);
     }
   }
 
   /** Finishes current inline block. There might be several nested ones. */
   public void end() {
-    this.level--;
+    this.openings.poll();
+  }
+
+  /**
+   * Finishes the inline block of a CDATA section together with whatever is still open inside it, so
+   * that an unpaired parenthesis in the section cannot close the blocks around it.
+   */
+  public void endCdata() {
+    TokenTypes opening;
+    do {
+      opening = this.openings.poll();
+    } while (opening != null && opening != TokenTypes.CDATA_OPEN);
+  }
+
+  /** Forgets all inline blocks. */
+  void clear() {
+    this.openings.clear();
+  }
+
+  /** Number of nested inline blocks, 0 when there is none. */
+  int depth() {
+    return this.openings.size();
   }
 
   /**
@@ -50,7 +74,7 @@ class InlineBlock {
    * @return {Boolean}
    */
   boolean isActive() {
-    return this.level > 0;
+    return !this.openings.isEmpty();
   }
 
   // Check if this should be an inline parentheses block
@@ -63,6 +87,8 @@ class InlineBlock {
     // additionally allow reserved words that normally cause a newline, because e.g.
     // <if test="x">AND x = 1</if> reads better on a single line than spread over three lines.
     boolean parenBlock = tokens.get(index).type == TokenTypes.OPEN_PAREN;
+    // For the block of a CDATA section the parentheses inside it are plain text
+    boolean cdata = tokens.get(index).type == TokenTypes.CDATA_OPEN;
 
     for (int i = index; i < tokens.size(); i++) {
       Token token = tokens.get(i);
@@ -73,12 +99,16 @@ class InlineBlock {
         return false;
       }
 
-      if (isOpeningToken(token)) {
-        level++;
-      } else if (isClosingToken(token)) {
-        level--;
-        if (level == 0) {
-          return true;
+      if (isOpeningToken(token) || isClosingToken(token)) {
+        if (!cdata || token.type == TokenTypes.CDATA_OPEN || token.type == TokenTypes.CDATA_CLOSE) {
+          if (isOpeningToken(token)) {
+            level++;
+          } else {
+            level--;
+            if (level == 0) {
+              return true;
+            }
+          }
         }
       }
 
@@ -122,8 +152,7 @@ class InlineBlock {
   private boolean isForbiddenToken(Token token, boolean parenBlock) {
     if (token.type == TokenTypes.RESERVED_TOP_LEVEL
         || token.type == TokenTypes.BLOCK_COMMENT
-        //                originally `TokenTypes.LINE_COMMENT` but this symbol is not defined
-        //                token.type == TokenTypes.LINE_COMMENT ||
+        || token.type == TokenTypes.LINE_COMMENT
         || token.value.equals(";")) {
       return true;
     }
@@ -135,7 +164,6 @@ class InlineBlock {
     // and no nested element (which would make the result hard to read).
     // Word parentheses like CASE are never inline, exactly as in plain SQL.
     return token.type == TokenTypes.RESERVED_TOP_LEVEL_NO_INDENT
-        || token.type == TokenTypes.LINE_COMMENT
         || token.type == TokenTypes.MARKUP_COMMENT
         || token.type == TokenTypes.MARKUP_DECL
         || token.type == TokenTypes.TAG_OPEN
