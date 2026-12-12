@@ -339,8 +339,11 @@ public abstract class AbstractFormatter implements DialectConfigurator {
     this.addNewline(query.append(this.indentComment(this.show(token))));
   }
 
+  // A placeholder whose parameter is missing keeps its original text,
+  // so that formatting cannot silently replace it with a null literal
   private void formatPlaceholder(Token token, StringBuilder query) {
-    query.append(this.params.get(token)).append(' ');
+    Object value = this.params.get(token);
+    query.append(value != null ? value : token.value).append(' ');
   }
 
   // Commas start a new line (unless within inline parentheses or SQL "LIMIT" clause)

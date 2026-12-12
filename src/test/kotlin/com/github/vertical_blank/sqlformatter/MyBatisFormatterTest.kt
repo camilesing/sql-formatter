@@ -339,7 +339,24 @@ object MyBatisFormatterTest :
                   t
                 WHERE
                   a = 'x'
-                  AND b = null
+                  AND b = #{b}
+              """.trimIndent()
+            )
+        }
+
+        it("keeps a keyed placeholder whose parameter is missing") {
+          val result = format("SELECT * FROM t WHERE a = #{a} AND b = #{b}", mapOf("b" to "'y'"))
+
+          expect(result)
+            .toBe(
+              """
+                SELECT
+                  *
+                FROM
+                  t
+                WHERE
+                  a = #{a}
+                  AND b = 'y'
               """.trimIndent()
             )
         }
