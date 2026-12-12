@@ -10,7 +10,6 @@ import com.github.vertical_blank.sqlformatter.features.supportsStrings
 import com.github.vertical_blank.sqlformatter.languages.Dialect
 import com.github.vertical_blank.sqlformatter.languages.StringLiteral
 import org.spekframework.spek2.Spek
-import org.spekframework.spek2.dsl.Skip
 import org.spekframework.spek2.style.specification.describe
 
 object RedshiftFormatterTest :
@@ -80,26 +79,6 @@ object RedshiftFormatterTest :
           @col1
         FROM
           tbl
-                    """.trimIndent()
-            )
-        }
-
-        it("formats DISTKEY and SORTKEY after CREATE TABLE", skip = Skip.Yes()) {
-          expect(
-              format(
-                "CREATE TABLE items (a INT PRIMARY KEY, b TEXT, c INT NOT NULL, d INT NOT NULL) DISTKEY(created_at) SORTKEY(created_at);"
-              )
-            )
-            .toBe(
-              """
-        CREATE TABLE items (
-          a INT PRIMARY KEY,
-          b TEXT,
-          c INT NOT NULL,
-          d INT NOT NULL
-        )
-        DISTKEY(created_at)
-        SORTKEY(created_at);
                     """.trimIndent()
             )
         }
