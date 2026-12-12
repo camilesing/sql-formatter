@@ -40,4 +40,6 @@ jobs:
       run: mvn -B package --file pom.xml
 
     - name: Codecov
-      uses: codecov/codecov-action@v1.0.15
+      uses: codecov/codecov-action@2320916714171c258d01dbd81040d64d798c6f8e # v7.1.1
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}

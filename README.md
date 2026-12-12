@@ -2,7 +2,7 @@
 
 [![Maven Central](https://img.shields.io/maven-central/v/com.github.camilesing/sql-formatter.svg?label=Maven%20Central)](https://search.maven.org/search?q=g:%22com.github.camilesing%22%20AND%20a:%22sql-formatter%22)
 ![Java CI with Maven](https://github.com/camilesing/sql-formatter/actions/workflows/maven.yml/badge.svg)
-[![codecov](https://codecov.io/gh/camilesing/sql-formatter/branch/master/graph/badge.svg)](https://codecov.io/gh/camilesing/sql-formatter)
+[![codecov](https://codecov.io/gh/camilesing/sql-formatter/branch/main/graph/badge.svg)](https://codecov.io/gh/camilesing/sql-formatter)
 
 Java port of great SQL formatter <https://github.com/zeroturnaround/sql-formatter>.
 
