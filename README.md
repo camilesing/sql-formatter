@@ -8,8 +8,6 @@ Java port of great SQL formatter <https://github.com/zeroturnaround/sql-formatte
 
 Written with only Java Standard Library, without dependencies.
 
-[Demo](./demo)
-
 This does not support:
 
 - Stored procedures.
