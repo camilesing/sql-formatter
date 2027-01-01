@@ -4,7 +4,7 @@ Simple SQL formatter without dependencies — a Java port of [zeroturnaround/sql
 
 ## Setup commands
 
-No install step: Maven resolves plugins and test dependencies on first run. Needs JDK 17+ (the Spotless toolchain requires it; CI uses JDK 17) — the library itself targets Java 8.
+No install step: Maven resolves plugins and test dependencies on first run. Needs JDK 21+ (google-java-format 2.x in the Spotless toolchain requires it; CI uses JDK 21) — the library itself targets Java 8.
 
 - Build (CI command): `mvn -B package` — format check, tests, JaCoCo coverage, then the jar plus sources and javadoc jars
 - Test:   `mvn test`
@@ -19,11 +19,11 @@ Single Maven module. The Java package is `com.github.vertical_blank.sqlformatter
 - `src/main/java/com/github/vertical_blank/sqlformatter/languages/` — `Dialect` enum plus one `XFormatter.java` per dialect (mostly reserved-word and operator lists), `StringLiteral`, `DialectConfigurator`
 - `src/test/java/` — `SqlFormatterTest.java` (JUnit 5) and `Benchmark.java` (JMH)
 - `src/test/kotlin/` — most of the tests: Spek 2 specs, the shared `BehavesLike*.kt` suites and `features/*.kt`
-- `.github/workflows/maven.yml` — CI: `mvn -B package` on JDK 17, then a Codecov upload
+- `.github/workflows/maven.yml` — CI: `mvn -B package` on JDK 21, then a Codecov upload
 
 ## Code style
 
-- Main code must stay Java 8 compatible (`maven-compiler-plugin` source/target 1.8) even though the build runs on JDK 17+: no `var`, records, or newer JDK APIs.
+- Main code must stay Java 8 compatible (`maven-compiler-plugin` source/target 1.8) even though the build runs on JDK 21+: no `var`, records, or newer JDK APIs.
 - Java is formatted with google-java-format (Google style: 2-space indent, 100 columns) and Kotlin test sources with ktfmt, both through Spotless. `spotless:check` is bound to the `compile` phase, so unformatted code fails every `mvn test` / `mvn package` — run `mvn spotless:apply` before committing.
 - Public API carries Javadoc in English; the javadoc jar is built on `package`.
 
@@ -39,7 +39,7 @@ Single Maven module. The Java package is `com.github.vertical_blank.sqlformatter
 
 ## PR & commit conventions
 
-- Default branch is `main`; CI runs `mvn -B package` on JDK 17 for pushes to `main` and PRs targeting it.
+- Default branch is `main`; CI runs `mvn -B package` on JDK 21 for pushes to `main` and PRs targeting it.
 - Commit messages: Conventional Commits, lowercase, no scope — `feat:`, `fix:`, `build:`, `test:`, `ci:`, `chore:` (inferred from `git log`; there is no CONTRIBUTING.md).
 - Open the PR with `gh pr create` once CI is green.
 - The version is duplicated in `pom.xml` and in the README usage snippets — keep them in sync.
