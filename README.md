@@ -21,14 +21,14 @@ This does not support:
 <dependency>
   <groupId>com.github.camilesing</groupId>
   <artifactId>sql-formatter</artifactId>
-  <version>2.0.5</version>
+  <version>2.1.0</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```gradle
-implementation 'com.github.camilesing:sql-formatter:2.0.5'
+implementation 'com.github.camilesing:sql-formatter:2.1.0'
 ```
 
 ## Examples
